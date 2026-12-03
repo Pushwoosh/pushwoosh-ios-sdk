@@ -40,6 +40,7 @@ static NSString *const KeyInAppSavedResources = @"InAppSavedResources";
 }
 
 - (void)tearDown {
+    [self.mockRequestManager failAllDownloadsWithError:[NSError errorWithDomain:@"pushwoosh" code:-4 userInfo:nil]];
     [PWNetworkModule module].requestManager = self.originalRequestManager;
     [self removeLocalDataForCodes:@[@"sync-1", @"sync-2"]];
     [PWInAppStorage destroy];
@@ -200,9 +201,10 @@ static NSString *const KeyInAppSavedResources = @"InAppSavedResources";
     XCTAssertNil(reported);
     XCTAssertEqual(storage.resources.count, 2u);
     XCTAssertFalse(storage.isUpdating, @"catalog gate must be open");
+    XCTAssertTrue([self.mockRequestManager waitUntilDownloadRequestCountReaches:2]);
     XCTAssertEqual(self.mockRequestManager.downloadRequestCount, 2u, @"both zips are still downloading");
 
-    [self.mockRequestManager releaseDownloadsWithLocation:nil error:[NSError errorWithDomain:@"pushwoosh" code:-4 userInfo:nil]];
+    [self.mockRequestManager failAllDownloadsWithError:[NSError errorWithDomain:@"pushwoosh" code:-4 userInfo:nil]];
     [self drainMainQueue];
 }
 
@@ -223,10 +225,11 @@ static NSString *const KeyInAppSavedResources = @"InAppSavedResources";
 
     [self drainMainQueue];
 
+    XCTAssertTrue([self.mockRequestManager waitUntilDownloadRequestCountReaches:2]);
     XCTAssertEqual(syncCalls, 0u, @"synchronize: must not report while zips are still downloading");
     XCTAssertEqual(self.mockRequestManager.downloadRequestCount, 2u);
 
-    [self.mockRequestManager releaseDownloadsWithLocation:nil error:[NSError errorWithDomain:@"pushwoosh" code:-4 userInfo:nil]];
+    [self.mockRequestManager failAllDownloadsWithError:[NSError errorWithDomain:@"pushwoosh" code:-4 userInfo:nil]];
 
     XCTAssertEqual([XCTWaiter waitForExpectations:@[synced] timeout:2], XCTWaiterResultCompleted);
     XCTAssertEqual(syncCalls, 1u);
@@ -259,7 +262,7 @@ static NSString *const KeyInAppSavedResources = @"InAppSavedResources";
     XCTAssertFalse([found isDownloaded]);
     XCTAssertTrue([found isDownloading]);
 
-    [self.mockRequestManager releaseDownloadsWithLocation:nil error:[NSError errorWithDomain:@"pushwoosh" code:-4 userInfo:nil]];
+    [self.mockRequestManager failAllDownloadsWithError:[NSError errorWithDomain:@"pushwoosh" code:-4 userInfo:nil]];
     [self drainMainQueue];
 }
 
@@ -293,7 +296,7 @@ static NSString *const KeyInAppSavedResources = @"InAppSavedResources";
     XCTAssertNil(catalogError);
     XCTAssertEqual(fullSyncCalls, 0u, @"the original full-sync waiter must still be unresolved");
 
-    [self.mockRequestManager releaseDownloadsWithLocation:nil error:[NSError errorWithDomain:@"pushwoosh" code:-4 userInfo:nil]];
+    [self.mockRequestManager failAllDownloadsWithError:[NSError errorWithDomain:@"pushwoosh" code:-4 userInfo:nil]];
 
     XCTAssertEqual([XCTWaiter waitForExpectations:@[fullSynced] timeout:2], XCTWaiterResultCompleted);
     XCTAssertEqual(fullSyncCalls, 1u);

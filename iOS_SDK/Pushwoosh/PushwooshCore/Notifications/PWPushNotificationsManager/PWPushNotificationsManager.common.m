@@ -65,6 +65,14 @@ typedef NS_ENUM(NSInteger, PWPlatform) {
 @implementation PWRegistrationInFlight
 @end
 
+@interface PWPreferences (PWCurrentDeviceToken)
+
+@property (nonatomic) BOOL pushUnregisteredByApp;
+
+- (BOOL)hasStoredPushToken;
+
+@end
+
 
 @interface PWPushNotificationsManagerCommon ()
 
@@ -167,10 +175,12 @@ typedef NS_ENUM(NSInteger, PWPlatform) {
 // if first registerDevice fails need to resend request again (not more than 1 time per 5 min)
 - (void)updateRegistration {
     [[[PWPlatformModule module] notificationManagerCompat] getRemoteNotificationStatusWithCompletion:^(NSDictionary* status) {
+        [self requestCurrentDeviceTokenWithNotificationStatus:status];
+
         if (![@"1" isEqualToString:status[@"enabled"]])
             return;
 
-        NSString * pushToken = [PWPreferences preferences].pushToken;
+        NSString * pushToken = [self storedPushTokenToRegister];
 
         if(pushToken) {
             dispatch_async(dispatch_get_main_queue(), ^{
@@ -180,7 +190,40 @@ typedef NS_ENUM(NSInteger, PWPlatform) {
     }];
 }
 
+/// The stored token the SDK registers on its own; none while the app stays unregistered from pushes,
+/// including after an unregister that failed and left the token stored.
+- (NSString *)storedPushTokenToRegister {
+    PWPreferences *preferences = [PWPreferences preferences];
+    return preferences.pushUnregisteredByApp ? nil : preferences.pushToken;
+}
+
+/// Asks iOS for this device's token on launch with pushes allowed, without the permission prompt.
+- (void)requestCurrentDeviceTokenWithNotificationStatus:(NSDictionary *)status {
+#if TARGET_OS_IOS
+    NSString *permissionStatus = [PWAppOpenRequest pushPermissionStatusFromNotificationStatus:status];
+    BOOL permissionGranted = permissionStatus != nil &&
+        [@[ @"granted_explicit", @"provisional", @"ephemeral" ] containsObject:permissionStatus];
+    PWPreferences *preferences = [PWPreferences preferences];
+
+    if (!permissionGranted || preferences.pushUnregisteredByApp ||
+        ![PWServerCommunicationManager sharedInstance].isServerCommunicationAllowed) {
+        return;
+    }
+
+    if (preferences.hasStoredPushToken && preferences.pushToken == nil) {
+        [PushwooshLog pushwooshLog:PW_LL_INFO className:self message:@"The stored push token was received under another HWID and is not sent; waiting for this device's token"];
+    }
+
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [PushwooshLog pushwooshLog:PW_LL_DEBUG className:self message:@"Requesting the current device token from iOS"];
+        [[[PWPlatformModule module] notificationManagerCompat] registerForPushNotifications];
+    });
+#endif
+}
+
 - (void)registerForPushNotificationsWithCompletion:(PushwooshRegistrationHandler)registrationHandler {
+    [PWPreferences preferences].pushUnregisteredByApp = NO;
+
     if ([PWServerCommunicationManager sharedInstance].isServerCommunicationAllowed) {
         _registrationHandler = registrationHandler;
         [self internalRegisterForPushNotifications];
@@ -205,6 +248,7 @@ typedef NS_ENUM(NSInteger, PWPlatform) {
     //we do not call [[UIApplication sharedApplication] unregisterForRemoteNotifications]; due to apple recommendations:
     //https://developer.apple.com/documentation/uikit/uiapplication/1623093-unregisterforremotenotifications?preferredLanguage=occ
 
+    [PWPreferences preferences].pushUnregisteredByApp = YES;
     [self unregisterDeviceWithCompletion:completion];
 }
 
@@ -249,7 +293,7 @@ typedef NS_ENUM(NSInteger, PWPlatform) {
 }
 
 - (void)registerLanguageChange {
-    NSString *pushToken = [PWPreferences preferences].pushToken;
+    NSString *pushToken = [self storedPushTokenToRegister];
     if (pushToken) {
         [self sendDevTokenToServer:pushToken triggerCallbacks:NO];
     }
@@ -257,7 +301,7 @@ typedef NS_ENUM(NSInteger, PWPlatform) {
 
 // A changed status goes out with registerDevice: every applicationOpen counts as an app open on the server.
 - (void)notificationStatusSyncCompleted:(NSNotification *)notification {
-    NSString *pushToken = [PWPreferences preferences].pushToken;
+    NSString *pushToken = [self storedPushTokenToRegister];
     if (pushToken) {
         [self sendDevTokenToServer:pushToken triggerCallbacks:NO];
     }
@@ -473,6 +517,7 @@ typedef NS_ENUM(NSInteger, PWPlatform) {
 
 - (void)handlePushRegistrationString:(NSString *)deviceID {
     self.pushRegistrationCount += 1;
+    [PWPreferences preferences].pushUnregisteredByApp = NO;
     [PWPreferences preferences].pushToken = deviceID;
 
     [self sendDevTokenToServer:deviceID];
@@ -480,6 +525,7 @@ typedef NS_ENUM(NSInteger, PWPlatform) {
 
 - (void)handlePushRegistration:(NSData *)devToken {
     self.pushRegistrationCount += 1;
+    [PWPreferences preferences].pushUnregisteredByApp = NO;
     NSMutableString *deviceID = [NSMutableString stringWithCapacity:devToken.length];
     const uint8_t *tokenDataPtr = (const uint8_t *)devToken.bytes;
 

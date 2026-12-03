@@ -24,6 +24,9 @@
 - (void)sendStatusInDiffMessages:(NSArray<PWInboxMessageInternal *> *)messages;
 - (void)readMessages:(NSArray<PWInboxMessageInternal *> *)messages;
 - (void)actionMessages:(NSArray<PWInboxMessageInternal *> *)messages;
+
+/// Reports a tap on a server button of the message; nothing is sent for a push-only message.
+- (void)sendButtonClickForMessage:(PWInboxMessageInternal *)message buttonId:(NSString *)buttonId;
 - (void)deleteMessages:(NSArray<PWInboxMessageInternal *> *)messages;
 
 @end

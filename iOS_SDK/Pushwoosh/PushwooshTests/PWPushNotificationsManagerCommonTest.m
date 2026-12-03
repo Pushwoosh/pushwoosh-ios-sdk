@@ -25,6 +25,7 @@
 #import "PWNotificationManagerCompat.h"
 #import "PWSessionRetrySender.h"
 #import "PWRegisterDeviceRequest.h"
+#import "PWUnregisterDeviceRequest.h"
 #import "PWSetTagsRequest.h"
 #import "PWUtils.h"
 #import "PWFeatureFlagsManager.h"
@@ -50,6 +51,12 @@ typedef void (^PWSessionReply)(NSData *data, NSURLResponse *response, NSError *e
 - (NSURL *)deepLinkUrlForUserInfo:(NSDictionary *)userInfo;
 - (BOOL)presentRichContentForUserInfo:(NSDictionary *)userInfo;
 - (void)openDeepLinkForUserInfo:(NSDictionary *)userInfo;
+
+@end
+
+@interface PWPreferences (SDK1204Test)
+
+@property (nonatomic) BOOL pushUnregisteredByApp;
 
 @end
 
@@ -173,6 +180,13 @@ typedef void (^PWSessionReply)(NSData *data, NSURLResponse *response, NSError *e
 @property (nonatomic, strong) NSURLSession *savedRetrySession;
 @property (nonatomic, strong) id sessionMock;
 @property (nonatomic, strong) NSMutableArray *sessionTasks;
+@property (nonatomic, copy) NSDictionary *notificationStatus;
+@property (nonatomic, copy) NSString *savedHwid;
+@property (nonatomic) NSUInteger deviceTokenRequests;
+@property (nonatomic) NSUInteger permissionRequests;
+@property (nonatomic) BOOL savedPushUnregisteredByApp;
+@property (nonatomic) BOOL serverAnswersUnregister;
+@property (nonatomic) BOOL unregisterFails;
 
 @end
 
@@ -190,6 +204,9 @@ typedef void (^PWSessionReply)(NSData *data, NSURLResponse *response, NSError *e
 
 - (void)tearDown {
     [Pushwoosh sharedInstance].dataManager = _originalDataManager;
+    if (_savedHwid) {
+        [[PWPreferences preferences] setValue:_savedHwid forKey:@"hwid"];
+    }
     if (_compatMock) {
         [self restoreRegistrationServer];
     }
@@ -1732,6 +1749,286 @@ typedef void (^PWSessionReply)(NSData *data, NSURLResponse *response, NSError *e
     XCTAssertEqual(attempts, failedAttempts + 1);
 }
 
+#pragma mark - SDK-1204: token of another device, current token on every launch
+
+/// Verifies that a launch after the HWID changed does not register the token received under the previous HWID.
+- (void)testLaunchOnAnotherDeviceDoesNotRegisterStoredToken {
+    NSData *storedToken = [self tokenDataWithSeed:@"SDK-1204-stored"];
+    [self prepareRegistrationServerWithStatusCode:200 tokens:@[ storedToken ]];
+    self.notificationStatus = [self notificationStatusWithPermission:@"granted_explicit"];
+    [self moveToAnotherDevice];
+
+    [self launchRegistrationManager];
+
+    XCTAssertEqual([self registrationsSent], 0);
+    XCTAssertNil([PWPreferences preferences].pushToken);
+}
+
+/// Verifies that a launch with pushes allowed asks iOS for the current device token on another device too.
+- (void)testLaunchOnAnotherDeviceRequestsCurrentDeviceToken {
+    [self prepareRegistrationServerWithStatusCode:200 tokens:@[ [self tokenDataWithSeed:@"SDK-1204-stored"] ]];
+    self.notificationStatus = [self notificationStatusWithPermission:@"granted_explicit"];
+    [self moveToAnotherDevice];
+
+    [self launchRegistrationManager];
+
+    XCTAssertGreaterThan(self.deviceTokenRequests, 0);
+    XCTAssertEqual(self.permissionRequests, 0);
+}
+
+/// Verifies that the device token iOS hands out after the HWID changed is registered under the new HWID.
+- (void)testCurrentDeviceTokenOnAnotherDeviceIsRegistered {
+    NSData *storedToken = [self tokenDataWithSeed:@"SDK-1204-stored"];
+    NSData *currentToken = [self tokenDataWithSeed:@"SDK-1204-current"];
+    [self prepareRegistrationServerWithStatusCode:200 tokens:@[ storedToken, currentToken ]];
+    self.notificationStatus = [self notificationStatusWithPermission:@"granted_explicit"];
+    [self moveToAnotherDevice];
+    PWPushNotificationsManagerCommon *manager = [self launchRegistrationManager];
+
+    [manager handlePushRegistration:currentToken];
+    [self waitUntil:^BOOL{
+        return [self registrationsSent] > 0;
+    }];
+
+    XCTAssertEqual([self registrationsSent], 1);
+    PWRegisterDeviceRequest *registration = (PWRegisterDeviceRequest *)self.registerAttempts.firstObject;
+    XCTAssertEqualObjects(registration.token, [self tokenForData:currentToken]);
+    XCTAssertEqualObjects(self.registerBodies.firstObject[@"hwid"], @"SDK-1204-NEW-DEVICE-HWID");
+    XCTAssertEqualObjects([PWPreferences preferences].pushToken, [self tokenForData:currentToken]);
+}
+
+/// Verifies that the same token iOS hands out again under a new HWID is registered despite the registration throttle.
+- (void)testSameDeviceTokenUnderNewHwidIsRegisteredWithinThrottle {
+    NSData *tokenData = [self tokenDataWithSeed:@"SDK-1204-same"];
+    [self prepareRegistrationServerWithStatusCode:200 tokens:@[ tokenData ]];
+    [PWPreferences preferences].lastStatusMask = [PWUtils statusesMaskFromNotificationStatus:@{}];
+    [PWPreferences preferences].lastRegTime = [NSDate date];
+    [self moveToAnotherDevice];
+    PWPushNotificationsManagerCommon *manager = [self launchRegistrationManager];
+
+    [manager handlePushRegistration:tokenData];
+    [self waitUntil:^BOOL{
+        return [self registrationsSent] > 0;
+    }];
+
+    XCTAssertEqual([self registrationsSent], 1);
+    XCTAssertEqualObjects([PWPreferences preferences].pushToken, [self tokenForData:tokenData]);
+}
+
+/// Verifies that a launch on the same device still registers its own stored token.
+- (void)testLaunchOnSameDeviceRegistersStoredToken {
+    [self prepareRegistrationServerWithStatusCode:200 tokens:@[ [self tokenDataWithSeed:@"SDK-1204-own"] ]];
+    self.notificationStatus = [self notificationStatusWithPermission:@"granted_explicit"];
+
+    [self launchRegistrationManager];
+    [self waitUntil:^BOOL{
+        return [self registrationsSent] > 0;
+    }];
+
+    XCTAssertGreaterThan([self registrationsSent], 0);
+}
+
+/// Verifies that a launch with pushes authorized asks iOS for the current device token without the permission prompt.
+- (void)testLaunchWithAuthorizedPushesRequestsCurrentDeviceToken {
+    [self assertLaunchWithPermission:@"granted_explicit" requestsDeviceToken:YES];
+}
+
+/// Verifies that a launch with provisional authorization asks iOS for the current device token.
+- (void)testLaunchWithProvisionalPushesRequestsCurrentDeviceToken {
+    [self assertLaunchWithPermission:@"provisional" requestsDeviceToken:YES];
+}
+
+/// Verifies that a launch before the app asked for permission neither requests a device token nor the permission.
+- (void)testLaunchWithUndeterminedPermissionDoesNotRequestDeviceToken {
+    [self assertLaunchWithPermission:@"not_determined" requestsDeviceToken:NO];
+}
+
+/// Verifies that a launch with pushes denied does not request a device token.
+- (void)testLaunchWithDeniedPushesDoesNotRequestDeviceToken {
+    [self assertLaunchWithPermission:@"denied" requestsDeviceToken:NO];
+}
+
+/// Verifies that a launch with pushes allowed asks iOS for a token that never reached the SDK and registers it under the current HWID.
+- (void)testLaunchWithoutStoredTokenRequestsAndRegistersCurrentDeviceToken {
+    NSData *currentToken = [self tokenDataWithSeed:@"SDK-1204-first-token"];
+    [self prepareRegistrationServerWithStatusCode:200 tokens:@[ currentToken ]];
+    self.notificationStatus = [self notificationStatusWithPermission:@"granted_explicit"];
+    [PWPreferences preferences].pushToken = nil;
+
+    PWPushNotificationsManagerCommon *manager = [self launchRegistrationManager];
+
+    XCTAssertGreaterThan(self.deviceTokenRequests, 0);
+    XCTAssertEqual(self.permissionRequests, 0);
+
+    [manager handlePushRegistration:currentToken];
+    [self waitUntil:^BOOL{
+        return [self registrationsSent] > 0;
+    }];
+
+    PWRegisterDeviceRequest *registration = (PWRegisterDeviceRequest *)self.registerAttempts.firstObject;
+    XCTAssertEqualObjects(registration.token, [self tokenForData:currentToken]);
+    XCTAssertEqualObjects(self.registerBodies.firstObject[@"hwid"], [PWPreferences preferences].hwid);
+}
+
+/// Verifies that after the app unregistered from pushes the next launch neither asks iOS for a token nor registers the device.
+- (void)testLaunchAfterAppUnregisteredDoesNotRequestOrRegisterDeviceToken {
+    [self prepareRegistrationServerWithStatusCode:200 tokens:@[ [self tokenDataWithSeed:@"SDK-1204-unregistered"] ]];
+    self.notificationStatus = [self notificationStatusWithPermission:@"granted_explicit"];
+    [self unregisterAsApp:[self launchRegistrationManager]];
+    NSUInteger registrationsBefore = [self registrationsSent];
+
+    [self relaunchRegistrationManager];
+
+    XCTAssertEqual(self.deviceTokenRequests, 0);
+    XCTAssertEqual(self.permissionRequests, 0);
+    XCTAssertEqual([self registrationsSent], registrationsBefore);
+}
+
+/// Verifies that after an unregister the server did not confirm, the stored token is not registered on the next launch until the app registers again.
+- (void)testLaunchAfterFailedUnregisterDoesNotRegisterStoredTokenUntilAppRegistersAgain {
+    NSData *tokenData = [self tokenDataWithSeed:@"SDK-1204-unregister-failed"];
+    [self prepareRegistrationServerWithStatusCode:200 tokens:@[ tokenData ]];
+    self.notificationStatus = [self notificationStatusWithPermission:@"granted_explicit"];
+    [self unregisterAsApp:[self launchRegistrationManager] serverFails:YES];
+    NSUInteger registrationsBefore = [self registrationsSent];
+
+    PWPushNotificationsManagerCommon *manager = [self relaunchRegistrationManager];
+
+    XCTAssertEqualObjects([PWPreferences preferences].pushToken, [self tokenForData:tokenData]);
+    XCTAssertEqual([self registrationsSent], registrationsBefore);
+
+    [manager registerForPushNotificationsWithCompletion:nil];
+    [manager handlePushRegistration:tokenData];
+    [self waitUntil:^BOOL{
+        return [self registrationsSent] > registrationsBefore;
+    }];
+
+    XCTAssertEqual([self registrationsSent], registrationsBefore + 1);
+
+    [self relaunchRegistrationManager];
+    [self waitUntil:^BOOL{
+        return [self registrationsSent] > registrationsBefore + 1;
+    }];
+
+    XCTAssertEqual([self registrationsSent], registrationsBefore + 2);
+}
+
+/// Verifies that once the app registers for pushes again after an unregister, the next launch asks iOS for the token again.
+- (void)testLaunchAfterAppRegisteredAgainRequestsDeviceToken {
+    [self prepareRegistrationServerWithStatusCode:200 tokens:@[ [self tokenDataWithSeed:@"SDK-1204-registered-again"] ]];
+    self.notificationStatus = [self notificationStatusWithPermission:@"granted_explicit"];
+    PWPushNotificationsManagerCommon *manager = [self launchRegistrationManager];
+    [self unregisterAsApp:manager];
+
+    [manager registerForPushNotificationsWithCompletion:nil];
+    [self relaunchRegistrationManager];
+
+    XCTAssertGreaterThan(self.deviceTokenRequests, 0);
+}
+
+/// Verifies that a token delivered from iOS after an unregister re-registers the device and keeps it registered on the next launch.
+- (void)testTokenDeliveredAfterAppUnregisteredKeepsDeviceRegisteredOnNextLaunch {
+    NSData *tokenData = [self tokenDataWithSeed:@"SDK-1204-external-register"];
+    [self prepareRegistrationServerWithStatusCode:200 tokens:@[ tokenData ]];
+    self.notificationStatus = [self notificationStatusWithPermission:@"granted_explicit"];
+    PWPushNotificationsManagerCommon *manager = [self launchRegistrationManager];
+    [self unregisterAsApp:manager];
+    NSUInteger registrationsBefore = [self registrationsSent];
+
+    [manager handlePushRegistration:tokenData];
+    [self waitUntil:^BOOL{
+        return [self registrationsSent] > registrationsBefore;
+    }];
+
+    XCTAssertEqual([self registrationsSent], registrationsBefore + 1);
+
+    [self relaunchRegistrationManager];
+    [self waitUntil:^BOOL{
+        return [self registrationsSent] > registrationsBefore + 1;
+    }];
+
+    XCTAssertGreaterThan(self.deviceTokenRequests, 0);
+    XCTAssertEqual([self registrationsSent], registrationsBefore + 2);
+}
+
+/// Verifies that a launch with server communication disabled does not ask iOS for a device token.
+- (void)testLaunchWithServerCommunicationDisabledDoesNotRequestDeviceToken {
+    [self prepareRegistrationServerWithStatusCode:200 tokens:@[ [self tokenDataWithSeed:@"SDK-1204-communication-disabled"] ]];
+    self.notificationStatus = [self notificationStatusWithPermission:@"granted_explicit"];
+    BOOL communicationWasEnabled = [PWPreferences preferences].isServerCommunicationEnabled;
+    [PWPreferences preferences].isServerCommunicationEnabled = NO;
+    [self addTeardownBlock:^{
+        [PWPreferences preferences].isServerCommunicationEnabled = communicationWasEnabled;
+    }];
+
+    [self launchRegistrationManager];
+
+    XCTAssertEqual(self.deviceTokenRequests, 0);
+}
+
+- (void)assertLaunchWithPermission:(NSString *)permission requestsDeviceToken:(BOOL)requestsDeviceToken {
+    [self prepareRegistrationServerWithStatusCode:200 tokens:@[ [self tokenDataWithSeed:[@"SDK-1204-" stringByAppendingString:permission]] ]];
+    self.notificationStatus = [self notificationStatusWithPermission:permission];
+
+    [self launchRegistrationManager];
+
+    if (requestsDeviceToken) {
+        XCTAssertGreaterThan(self.deviceTokenRequests, 0);
+    } else {
+        XCTAssertEqual(self.deviceTokenRequests, 0);
+    }
+    XCTAssertEqual(self.permissionRequests, 0);
+}
+
+- (NSDictionary *)notificationStatusWithPermission:(NSString *)permission {
+    BOOL enabled = [permission isEqualToString:@"granted_explicit"] || [permission isEqualToString:@"provisional"];
+    return @{ @"enabled": enabled ? @"1" : @"0", @"push_permission_status": permission };
+}
+
+/// The stored token keeps the HWID it was received under, as after a backup restored on a new device.
+- (void)moveToAnotherDevice {
+    _savedHwid = [PWPreferences preferences].hwid;
+    [[PWPreferences preferences] setValue:@"SDK-1204-NEW-DEVICE-HWID" forKey:@"hwid"];
+}
+
+/// Unregisters the way the app does and waits until the server confirmed it.
+- (void)unregisterAsApp:(PWPushNotificationsManagerCommon *)manager {
+    [self unregisterAsApp:manager serverFails:NO];
+}
+
+/// Unregisters the way the app does and waits for the server's answer, an error when `serverFails`.
+- (void)unregisterAsApp:(PWPushNotificationsManagerCommon *)manager serverFails:(BOOL)serverFails {
+    self.serverAnswersUnregister = YES;
+    self.unregisterFails = serverFails;
+    XCTestExpectation *answered = [self expectationWithDescription:@"unregister answered"];
+    [manager unregisterForPushNotificationsWithCompletion:^(NSError *error) {
+        if (serverFails) {
+            XCTAssertNotNil(error);
+        } else {
+            XCTAssertNil(error);
+        }
+        [answered fulfill];
+    }];
+    [self waitForExpectations:@[ answered ] timeout:5];
+}
+
+/// Starts the next launch's manager with the token and permission request counters reset.
+- (PWPushNotificationsManagerCommon *)relaunchRegistrationManager {
+    [self drainMainQueue];
+    self.deviceTokenRequests = 0;
+    self.permissionRequests = 0;
+    return [self launchRegistrationManager];
+}
+
+/// Starts a manager the way a launch does and lets its launch registration run.
+- (PWPushNotificationsManagerCommon *)launchRegistrationManager {
+    PWPushNotificationsManagerCommon *manager = [self newRegistrationManager];
+    for (NSUInteger i = 0; i < 4; i++) {
+        [self drainMainQueue];
+    }
+    return manager;
+}
+
 #pragma mark - Registration server
 
 - (NSData *)tokenDataWithSeed:(NSString *)seed {
@@ -1808,9 +2105,22 @@ typedef void (^PWSessionReply)(NSData *data, NSURLResponse *response, NSError *e
     _savedDelegate = [PWManagerBridge shared].delegate;
     _savedBridgeManager = [PWManagerBridge shared].pushNotificationManager;
     _savedCompat = [PWPlatformModule module].notificationManagerCompat;
+    _savedPushUnregisteredByApp = [PWPreferences preferences].pushUnregisteredByApp;
+    [PWPreferences preferences].pushUnregisteredByApp = NO;
 
+    __weak typeof(self) wSelf = self;
     _compatMock = OCMClassMock([PWNotificationManagerCompat class]);
-    OCMStub([_compatMock getRemoteNotificationStatusWithCompletion:([OCMArg invokeBlockWithArgs:@{}, nil])]);
+    OCMStub([_compatMock getRemoteNotificationStatusWithCompletion:OCMOCK_ANY]).andDo(^(NSInvocation *invocation) {
+        __unsafe_unretained void (^completion)(NSDictionary *);
+        [invocation getArgument:&completion atIndex:2];
+        completion(wSelf.notificationStatus ?: @{});
+    });
+    OCMStub([_compatMock registerForPushNotifications]).andDo(^(NSInvocation *invocation) {
+        wSelf.deviceTokenRequests += 1;
+    });
+    OCMStub([_compatMock registerUserNotifications:OCMOCK_ANY completion:OCMOCK_ANY]).andDo(^(NSInvocation *invocation) {
+        wSelf.permissionRequests += 1;
+    });
     [PWPlatformModule module].notificationManagerCompat = _compatMock;
 
     NSMutableSet<NSString *> *serverTokens = [NSMutableSet set];
@@ -1849,6 +2159,7 @@ typedef void (^PWSessionReply)(NSData *data, NSURLResponse *response, NSError *e
     [PWPreferences preferences].pushToken = _savedPushToken;
     [PWPreferences preferences].lastStatusMask = _savedLastStatusMask;
     [PWPreferences preferences].lastRegTime = _savedLastRegTime;
+    [PWPreferences preferences].pushUnregisteredByApp = _savedPushUnregisteredByApp;
     [[PWPreferences preferences] setCustomTags:nil];
     [PWPlatformModule module].notificationManagerCompat = _savedCompat;
     [_compatMock stopMocking];
@@ -1863,6 +2174,15 @@ typedef void (^PWSessionReply)(NSData *data, NSURLResponse *response, NSError *e
 }
 
 - (void)serverReceivedRequest:(PWRequest *)request completion:(void (^)(NSError *))completion {
+    if (_serverAnswersUnregister && [request isKindOfClass:[PWUnregisterDeviceRequest class]]) {
+        NSError *answer = _unregisterFails ? [NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorNotConnectedToInternet userInfo:nil] : nil;
+        void (^reply)(NSError *) = [completion copy];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            reply(answer);
+        });
+        return;
+    }
+
     if ([request isKindOfClass:[PWRegisterDeviceRequest class]]) {
         _registerDeviceRequestsSeen += 1;
     }

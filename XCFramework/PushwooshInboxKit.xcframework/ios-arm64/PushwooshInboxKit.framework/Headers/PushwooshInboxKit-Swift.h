@@ -429,6 +429,7 @@ SWIFT_CLASS_NAMED("PushwooshInboxKitViewController")
 - (void)setPinningEnabled:(BOOL)enabled;
 - (void)setPinIndicatorVisible:(BOOL)visible;
 - (void)setInlineButtonsEnabled:(BOOL)enabled;
+- (void)setCopyConfirmationText:(NSString * _Nonnull)text;
 /// Forces every message to render with the named cell kind. Pass <code>nil</code>
 /// (or an unknown name) to revert to the server-driven resolver.
 - (void)setForceCellKind:(NSString * _Nullable)rawValue;
@@ -506,6 +507,7 @@ SWIFT_CLASS_NAMED("PushwooshInboxWalletCell")
 /// Subtle press feedback for taps that land on the card chrome (outside the Add button).
 - (void)setHighlighted:(BOOL)highlighted animated:(BOOL)animated;
 @end
+
 
 
 #endif

@@ -15,6 +15,7 @@
 @property (nonatomic) NSString *inboxCode;
 @property (nonatomic) NSInteger status;
 @property (nonatomic) NSString *inboxHash;
+@property (nonatomic) NSString *buttonId;
 
 @end
 
@@ -44,6 +45,15 @@
     }
 }
 
++ (instancetype)buttonClickInboxMessage:(NSString *)inboxCode inboxHash:(NSString *)inboxHash buttonId:(NSString *)buttonId {
+    if (!inboxCode || !buttonId) {
+        return nil;
+    }
+    PWInboxUpdateStatusRequest *request = [[self alloc] initWithInboxCode:inboxCode updateStatus:[PWInboxMessageInternal buttonClickStatusForNetwork] inboxHash:inboxHash];
+    request.buttonId = buttonId;
+    return request;
+}
+
 - (instancetype)initWithInboxCode:(NSString *)inboxCode updateStatus:(NSInteger)status inboxHash:(NSString *)inboxHash {
     if (self = [super init]) {
         _inboxCode = inboxCode;
@@ -57,6 +67,9 @@
     NSMutableDictionary *dictionary = [self baseDictionary];
     dictionary[@"inbox_code"] = _inboxCode;
     dictionary[@"status"] = @(_status);
+    if (_buttonId) {
+        dictionary[@"button_id"] = _buttonId;
+    }
     if (_inboxHash) {
         dictionary[@"hash"] = _inboxHash;
     }

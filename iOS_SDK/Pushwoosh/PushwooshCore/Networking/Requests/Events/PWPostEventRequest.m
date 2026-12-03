@@ -130,12 +130,17 @@
             NSString *code = [[url lastPathComponent] stringByDeletingPathExtension];
             code = [@"r-" stringByAppendingString:code];  // avoid inapp and richmedia code conflicts
 
-            _richMedia = @{ @"code" : code,
-                            @"url" : url,
-                            @"closeButtonType" : @"YES",
-                            @"layout" : @"topbanner",
-                            @"updated" : ts,
-                            @"tags" : tags };
+            NSMutableDictionary *richMedia = [@{ @"code" : code,
+                                                 @"url" : url,
+                                                 @"closeButtonType" : @"YES",
+                                                 @"layout" : @"topbanner",
+                                                 @"updated" : ts,
+                                                 @"tags" : tags } mutableCopy];
+            NSString *hash = [richMediaDictionary pw_stringForKey:@"hash"];
+            if (hash.length) {
+                richMedia[@"hash"] = hash;
+            }
+            _richMedia = [richMedia copy];
         }
     }
 }

@@ -38,6 +38,9 @@ public protocol PushwooshInboxKitDelegate: AnyObject {
     /// The default action is dispatched on `button.action`:
     /// - ``PushwooshInboxButtonAction/openURL(_:)`` → SDK opens the URL via
     ///   `UIApplication.shared.open`.
+    /// - ``PushwooshInboxButtonAction/copy(_:)`` → SDK puts the text on the
+    ///   pasteboard and shows a short confirmation
+    ///   (``PushwooshInboxKitAttributes/copyConfirmationText``).
     /// - ``PushwooshInboxButtonAction/dismiss`` → SDK removes the carrying
     ///   message from the feed (subject to `shouldDelete`).
     /// - ``PushwooshInboxButtonAction/markRead`` → SDK marks the message read.
@@ -45,7 +48,13 @@ public protocol PushwooshInboxKitDelegate: AnyObject {
     ///   host MUST handle it here by inspecting the payload (typically keyed
     ///   by a `tag` field agreed with the marketer).
     ///
-    /// Return `true` to let the SDK perform the default for `openURL`,
+    /// Control-Panel buttons (``PushwooshInboxButton/id`` is set) are already
+    /// counted as an open and a click when this is called, so returning `false`
+    /// does not cancel the statistics. Their ``PushwooshInboxButtonAction/openURL(_:)``
+    /// opens the button's own URL even when the message has a link of its own,
+    /// and the card stays in the feed.
+    ///
+    /// Return `true` to let the SDK perform the default for `openURL`, `copy`,
     /// `dismiss`, and `markRead`. Return `false` to handle the tap entirely
     /// in the host. For `custom` the return value is ignored — SDK never
     /// performs a default action there.

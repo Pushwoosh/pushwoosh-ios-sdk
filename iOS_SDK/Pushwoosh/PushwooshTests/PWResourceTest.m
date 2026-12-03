@@ -26,6 +26,7 @@
 }
 
 - (void)tearDown {
+    [self.mockRequestManager failAllDownloadsWithError:[NSError errorWithDomain:@"pushwoosh" code:-5 userInfo:nil]];
     [PWNetworkModule module].requestManager = self.originalRequestManager;
     PWResource *leftover = [[PWResource alloc] initWithDictionary:[PWResourceTest dict]];
     [leftover deleteData];
@@ -107,6 +108,7 @@
     [resource downloadDataWithCompletion:^(NSError *error) {}];
 
     XCTAssertTrue([resource isDownloading]);
+    XCTAssertTrue([self.mockRequestManager waitUntilDownloadRequestCountReaches:1]);
     XCTAssertEqual(self.mockRequestManager.downloadRequestCount, 1u);
 
     __block NSUInteger awaitCalls = 0;
@@ -163,6 +165,7 @@
 
     long groupWaitResult = dispatch_group_wait(group, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)));
     XCTAssertEqual(groupWaitResult, 0l);
+    XCTAssertTrue([self.mockRequestManager waitUntilDownloadRequestCountReaches:1]);
     XCTAssertEqual(self.mockRequestManager.downloadRequestCount, 1u, @"must not start a second download for the same resource");
 
     NSError *transportError = [NSError errorWithDomain:@"pushwoosh" code:-3 userInfo:@{NSLocalizedDescriptionKey : @"parked download failed"}];

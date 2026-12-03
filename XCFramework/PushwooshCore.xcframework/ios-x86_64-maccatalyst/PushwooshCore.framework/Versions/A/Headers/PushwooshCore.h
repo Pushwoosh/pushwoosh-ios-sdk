@@ -32,6 +32,7 @@
 #import <PushwooshCore/PWInlineHTMLView.h>
 #import <PushwooshCore/PWInboxTypes.h>
 #import <PushwooshCore/PWInboxTabs.h>
+#import <PushwooshCore/PWInboxMessageButton.h>
 #import <PushwooshCore/PWConfig.h>
 #import <PushwooshCore/PWInboxStorage.h>
 #import <PushwooshCore/PWInboxService.h>
@@ -51,7 +52,7 @@
 #import <PushwooshCore/PWFeatureFlag.h>
 #import <PushwooshCore/PWFeatureFlags.h>
 
-#define PUSHWOOSH_VERSION @"7.3.2"
+#define PUSHWOOSH_VERSION @"7.3.3"
 
 @interface PushwooshCoreManager : NSObject
 

@@ -48,3 +48,13 @@
 + (PWInboxTabs *)getTabs;
 
 @end
+
+/// Bridge for the Inbox calls added after `PWInbox` was deprecated. The inbox backend adopts it
+/// privately, so the calls reach `PushwooshInboxKit` without appearing on the public `PWInbox` class.
+/// Apps use `Pushwoosh.inbox` instead.
+@protocol PWInboxButtonsBridge <NSObject>
+
+/// Reports a tap on a server button of the message; see `[[Pushwoosh inbox] reportButtonClickForMessageWithCode:buttonId:]`.
++ (void)reportButtonClickForMessageWithCode:(NSString *)code buttonId:(NSString *)buttonId;
+
+@end

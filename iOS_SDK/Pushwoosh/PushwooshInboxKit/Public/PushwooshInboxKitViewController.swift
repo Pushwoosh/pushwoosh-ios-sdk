@@ -57,6 +57,9 @@ public class PushwooshInboxKitViewController: UIViewController {
     private var emptyStatePlate: InboxStatePlateView?
     private var errorStatePlate: InboxStatePlateView?
     private let errorBanner = InboxErrorBannerView()
+    private let copyConfirmation = InboxErrorBannerView()
+    var pasteboard: UIPasteboard = .general
+    var urlOpener: (URL) -> Void = { UIApplication.shared.open($0, options: [:], completionHandler: nil) }
     private var tabBar: InboxTabBarView?
     private var currentTabs: PWInboxTabs?
     private var tableTopToView: NSLayoutConstraint!
@@ -386,6 +389,10 @@ public class PushwooshInboxKitViewController: UIViewController {
         attributes.inlineButtonsEnabled = enabled
     }
 
+    @objc public func setCopyConfirmationText(_ text: String) {
+        attributes.copyConfirmationText = text
+    }
+
     /// Forces every message to render with the named cell kind. Pass `nil`
     /// (or an unknown name) to revert to the server-driven resolver.
     @objc public func setForceCellKind(_ rawValue: String?) {
@@ -617,6 +624,9 @@ public class PushwooshInboxKitViewController: UIViewController {
 
     /// Test-only window onto the bottom error banner, matching `tabBarForTesting`.
     var errorBannerForTesting: InboxErrorBannerView { errorBanner }
+
+    /// Test-only window onto the copy confirmation, matching `errorBannerForTesting`.
+    var copyConfirmationForTesting: InboxErrorBannerView { copyConfirmation }
 
     /// Reconciles the strip with the Control-Panel tab list. `nil` or an empty list tears the
     /// strip down and restores today's layout; an unchanged list (`PWInboxTabs.isEqual:`, which
@@ -913,6 +923,11 @@ extension PushwooshInboxKitViewController: UITableViewDataSource, UITableViewDel
     private func handleInlineButtonTap(_ button: PushwooshInboxButton,
                                        on message: PWInboxMessageProtocol,
                                        from cell: PushwooshInboxCell) {
+        if let buttonId = button.id {
+            handleServerButtonTap(button, id: buttonId, on: message)
+            return
+        }
+
         // A link button on a message that carries its own l/rm runs the message action instead
         // of the button URL, so one tap never opens two destinations. That path reports the open
         // itself; reporting it here as well would count the tap twice.
@@ -948,6 +963,9 @@ extension PushwooshInboxKitViewController: UITableViewDataSource, UITableViewDel
                 markRead(messages: [message])
             }
 
+        case .copy(let text):
+            copyToPasteboard(text)
+
         case .dismiss:
             // Message is being removed — read state is irrelevant.
             performDismissAction(for: message)
@@ -961,6 +979,36 @@ extension PushwooshInboxKitViewController: UITableViewDataSource, UITableViewDel
             // card-level tap and with Mail / Slack / Apple Notifications.
             markRead(messages: [message])
         }
+    }
+
+    /// A Control-Panel button: the click (with the open) is reported before the host is asked, so a
+    /// veto never drops it; the button's own url wins over the message's l/rm and the card stays.
+    private func handleServerButtonTap(_ button: PushwooshInboxButton,
+                                       id buttonId: String,
+                                       on message: PWInboxMessageProtocol) {
+        facade.reportButtonClick(message: message, buttonId: buttonId)
+        repaintRow(for: message)
+        refreshTabBarCounts()
+
+        let shouldPerformDefault = delegate?.inboxKit(self, didTapButton: button, onMessage: message) ?? true
+        guard shouldPerformDefault else { return }
+
+        switch button.action {
+        case .openURL(let url):
+            openExternalURL(url)
+        case .copy(let text):
+            copyToPasteboard(text)
+        case .custom, .dismiss, .markRead:
+            break
+        }
+    }
+
+    private func copyToPasteboard(_ text: String) {
+        pasteboard.string = text
+        let configured = attributes.copyConfirmationText
+        let confirmation = configured.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? PushwooshInboxKitAttributes.defaultCopyConfirmationText : configured
+        copyConfirmation.show(text: confirmation, style: attributes.style, in: view, duration: 1.5)
+        UIAccessibility.post(notification: .announcement, argument: confirmation)
     }
 
     /// Handles a carousel slide tap. A slide carrying its own URL opens it (honoring the
@@ -995,7 +1043,7 @@ extension PushwooshInboxKitViewController: UITableViewDataSource, UITableViewDel
             )
             return
         }
-        UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        urlOpener(url)
     }
 
     /// Runs the message's default selection action (honoring the delegate opt-out), marks it

@@ -9,6 +9,10 @@
 #import "PWLiveActivityRequest.h"
 #import "PWUtils.h"
 #import "PushwooshFramework.h"
+#import "PWPreferences.h"
+#import "PWCache.h"
+#import "PWGetTagsRequest.h"
+#import "PWSetTagsRequest.h"
 
 @interface PWDataManager (TESTS)
 
@@ -28,6 +32,11 @@
 @property (nonatomic, strong) PWRequestManager *originalRequestManager;
 @property (nonatomic, strong) PWRequestManagerMock *requestManagerMock;
 @property (nonatomic, strong) NSMutableArray<PWLiveActivityRequest *> *liveActivityRequests;
+@property (nonatomic, strong) NSMutableArray<PWSetTagsRequest *> *setTagsRequests;
+@property (nonatomic, copy) BOOL (^failsRequest)(PWRequest *request);
+@property (nonatomic, copy) NSString *savedPreviousHWID;
+@property (nonatomic, copy) NSString *savedStoredHWID;
+@property (nonatomic, copy) NSDictionary *savedCachedTags;
 
 @end
 
@@ -37,13 +46,23 @@
     [super setUp];
 
     self.liveActivityRequests = [NSMutableArray array];
+    self.setTagsRequests = [NSMutableArray array];
     self.originalRequestManager = [PWNetworkModule module].requestManager;
     self.requestManagerMock = [PWRequestManagerMock new];
+    self.savedPreviousHWID = [PWPreferences preferences].previosHWID;
+    self.savedStoredHWID = [[NSUserDefaults standardUserDefaults] objectForKey:@"PWDeviceHwid"];
+    self.savedCachedTags = [[PWCache cache] getTags];
 
     __weak typeof(self) weakSelf = self;
     self.requestManagerMock.onSendRequest = ^(PWRequest *request) {
         if ([request isKindOfClass:[PWLiveActivityRequest class]]) {
             [weakSelf.liveActivityRequests addObject:(PWLiveActivityRequest *)request];
+        }
+        if ([request isKindOfClass:[PWSetTagsRequest class]]) {
+            [weakSelf.setTagsRequests addObject:(PWSetTagsRequest *)request];
+        }
+        if (weakSelf.failsRequest) {
+            weakSelf.requestManagerMock.failed = weakSelf.failsRequest(request);
         }
     };
     [PWNetworkModule module].requestManager = self.requestManagerMock;
@@ -51,6 +70,13 @@
 
 - (void)tearDown {
     [PWNetworkModule module].requestManager = self.originalRequestManager;
+    [[PWPreferences preferences] setValue:self.savedPreviousHWID forKey:@"previosHWID"];
+    if (self.savedStoredHWID) {
+        [[NSUserDefaults standardUserDefaults] setObject:self.savedStoredHWID forKey:@"PWDeviceHwid"];
+    } else {
+        [[NSUserDefaults standardUserDefaults] removeObjectForKey:@"PWDeviceHwid"];
+    }
+    [[PWCache cache] setTags:self.savedCachedTags ?: @{}];
     [super tearDown];
 }
 
@@ -262,6 +288,64 @@
     NSDictionary *body = [self.liveActivityRequests.firstObject requestDictionary];
     XCTAssertNil(body[@"activity_token"]);
     XCTAssertEqualObjects(body[@"activity_id"], @"activity-1");
+}
+
+#pragma mark - Device migration from the previous HWID (SDK-1204)
+
+/// Verifies that a previous HWID without tags completes the migration and is forgotten.
+- (void)testMigrationFromPreviousHwidWithoutTagsForgetsIt {
+    self.requestManagerMock.responsesByMethod = @{ @"getTags": @{ @"result": @[] } };
+
+    [self openAppWithPreviousHwid];
+
+    XCTAssertNil([PWPreferences preferences].previosHWID);
+    XCTAssertEqual(self.setTagsRequests.count, 0);
+}
+
+/// Verifies that the tags of the previous HWID are set on the current one and the previous HWID is forgotten.
+- (void)testMigrationMovesTagsOfPreviousHwidAndForgetsIt {
+    NSDictionary *tags = @{ @"SDK1204": @"migrated" };
+    self.requestManagerMock.responsesByMethod = @{ @"getTags": @{ @"result": tags } };
+
+    [self openAppWithPreviousHwid];
+
+    XCTAssertEqual(self.setTagsRequests.count, 1);
+    XCTAssertEqualObjects(self.setTagsRequests.firstObject.tags, tags);
+    XCTAssertNil([PWPreferences preferences].previosHWID);
+}
+
+/// Verifies that a failed getTags for the previous HWID keeps it, so the next launch repeats the migration.
+- (void)testFailedGetTagsOfPreviousHwidKeepsIt {
+    self.failsRequest = ^BOOL(PWRequest *request) {
+        return [request isKindOfClass:[PWGetTagsRequest class]] && request.usePreviousHWID;
+    };
+
+    [self openAppWithPreviousHwid];
+
+    XCTAssertEqualObjects([PWPreferences preferences].previosHWID, @"SDK-1204-OLD-DEVICE-HWID");
+}
+
+/// Verifies that a failed setTags of the migrated tags keeps the previous HWID, so the next launch repeats the migration.
+- (void)testFailedSetTagsOfMigrationKeepsPreviousHwid {
+    self.requestManagerMock.responsesByMethod = @{ @"getTags": @{ @"result": @{ @"SDK1204": @"migrated" } } };
+    self.failsRequest = ^BOOL(PWRequest *request) {
+        return [request isKindOfClass:[PWSetTagsRequest class]];
+    };
+
+    [self openAppWithPreviousHwid];
+
+    XCTAssertEqualObjects([PWPreferences preferences].previosHWID, @"SDK-1204-OLD-DEVICE-HWID");
+}
+
+- (void)openAppWithPreviousHwid {
+    [[PWPreferences preferences] setValue:@"SDK-1204-OLD-DEVICE-HWID" forKey:@"previosHWID"];
+    PWDataManager *manager = [PWDataManager new];
+    XCTestExpectation *opened = [self expectationWithDescription:@"appOpen answered"];
+
+    [manager sendAppOpenWithCompletion:^(NSError *error) {
+        [opened fulfill];
+    }];
+    [self waitForExpectations:@[opened] timeout:2];
 }
 
 @end

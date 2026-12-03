@@ -17,6 +17,7 @@
 
 @property (nonatomic) NSUserDefaults *defaults;
 @property (copy) NSString *userId;
+@property (nonatomic) BOOL pushUnregisteredByApp;
 
 + (NSString *)readAppId;
 + (void)resetCache;
@@ -715,6 +716,117 @@
     [_settings switchToApplicationWithAppCode:@"T1132-00002" baseUrl:nil];
 
     XCTAssertEqualObjects(_settings.manualLocale, @"es-419");
+}
+
+#pragma mark - SDK-1204: push token owner
+
+/// Verifies that a token stored by SDK 7.3.2 under the current HWID stays this device's token after the update.
+- (void)testPushTokenOfPreviousVersionUnderCurrentHwidIsThisDevicesToken {
+    [self runWithStoredPushToken:@"SDK-1204-token" hwid:[PWUtils uniqueGlobalDeviceIdentifier] block:^{
+        PWPreferences *launch = [[PWPreferences alloc] initObservingKeychainProvider:NO];
+
+        XCTAssertEqualObjects(launch.pushToken, @"SDK-1204-token");
+    }];
+}
+
+/// Verifies that a token stored by SDK 7.3.2 under another HWID, as restored from another device's backup, is not this device's token.
+- (void)testPushTokenOfPreviousVersionUnderAnotherHwidIsNotThisDevicesToken {
+    [self runWithStoredPushToken:@"SDK-1204-token" hwid:@"SDK-1204-OLD-DEVICE-HWID" block:^{
+        PWPreferences *launch = [[PWPreferences alloc] initObservingKeychainProvider:NO];
+
+        XCTAssertNil(launch.pushToken);
+    }];
+}
+
+/// Verifies that a token of another device stays foreign after the stored HWID is moved to this device.
+- (void)testPushTokenOfAnotherDeviceStaysForeignAfterStoredHwidMoves {
+    [self runWithStoredPushToken:@"SDK-1204-token" hwid:@"SDK-1204-OLD-DEVICE-HWID" block:^{
+        PWPreferences *firstLaunch = [[PWPreferences alloc] initObservingKeychainProvider:NO];
+        [firstLaunch saveCurrentHWIDtoUserDefaults];
+
+        PWPreferences *secondLaunch = [[PWPreferences alloc] initObservingKeychainProvider:NO];
+
+        XCTAssertNil(secondLaunch.pushToken);
+    }];
+}
+
+/// Verifies that a token received on this device after a backup restore is this device's token on the next launch.
+- (void)testPushTokenReceivedAfterRestoreIsThisDevicesTokenOnNextLaunch {
+    [self runWithStoredPushToken:@"SDK-1204-token" hwid:@"SDK-1204-OLD-DEVICE-HWID" block:^{
+        PWPreferences *firstLaunch = [[PWPreferences alloc] initObservingKeychainProvider:NO];
+        firstLaunch.pushToken = @"SDK-1204-current-token";
+
+        PWPreferences *secondLaunch = [[PWPreferences alloc] initObservingKeychainProvider:NO];
+
+        XCTAssertEqualObjects(secondLaunch.pushToken, @"SDK-1204-current-token");
+    }];
+}
+
+#pragma mark - SDK-1204: app unregistered from pushes
+
+/// Verifies that a device the app unregistered from pushes with SDK 7.3.2 stays unregistered after the update.
+- (void)testDeviceUnregisteredByAppBeforeUpdateStaysUnregistered {
+    [self runWithStoredPushToken:nil hwid:[PWUtils uniqueGlobalDeviceIdentifier] registered:YES block:^{
+        PWPreferences *launch = [[PWPreferences alloc] initObservingKeychainProvider:NO];
+
+        XCTAssertTrue(launch.pushUnregisteredByApp);
+    }];
+}
+
+/// Verifies that a device whose first token never reached SDK 7.3.2 is not taken for unregistered after the update.
+- (void)testDeviceThatNeverGotTokenBeforeUpdateIsNotUnregistered {
+    [self runWithStoredPushToken:nil hwid:[PWUtils uniqueGlobalDeviceIdentifier] registered:NO block:^{
+        PWPreferences *launch = [[PWPreferences alloc] initObservingKeychainProvider:NO];
+
+        XCTAssertFalse(launch.pushUnregisteredByApp);
+    }];
+}
+
+/// Verifies that a device registered with SDK 7.3.2 is not taken for unregistered after the update.
+- (void)testRegisteredDeviceBeforeUpdateIsNotUnregistered {
+    [self runWithStoredPushToken:@"SDK-1204-token" hwid:[PWUtils uniqueGlobalDeviceIdentifier] registered:YES block:^{
+        PWPreferences *launch = [[PWPreferences alloc] initObservingKeychainProvider:NO];
+
+        XCTAssertFalse(launch.pushUnregisteredByApp);
+    }];
+}
+
+/// Verifies that the app registering again after the update is kept on the next launch, before a new token arrives.
+- (void)testRegisteringAgainAfterUpdateIsKeptOnNextLaunch {
+    [self runWithStoredPushToken:nil hwid:[PWUtils uniqueGlobalDeviceIdentifier] registered:YES block:^{
+        PWPreferences *firstLaunch = [[PWPreferences alloc] initObservingKeychainProvider:NO];
+        firstLaunch.pushUnregisteredByApp = NO;
+
+        PWPreferences *secondLaunch = [[PWPreferences alloc] initObservingKeychainProvider:NO];
+
+        XCTAssertFalse(secondLaunch.pushUnregisteredByApp);
+    }];
+}
+
+- (void)runWithStoredPushToken:(NSString *)token hwid:(NSString *)hwid block:(void (^)(void))block {
+    [self runWithStoredPushToken:token hwid:hwid registered:YES block:block];
+}
+
+/// Stores the push state the way SDK 7.3.2 kept it: no token owner and no unregister mark.
+- (void)runWithStoredPushToken:(NSString *)token hwid:(NSString *)hwid registered:(BOOL)registered block:(void (^)(void))block {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    NSArray<NSString *> *keys = @[ @"PWPushUserId", @"PWPushTokenHwid", @"PWDeviceHwid", @"PWRegistrationEverOccured", @"PWPushUnregisteredByApp" ];
+    NSMutableDictionary *saved = [NSMutableDictionary dictionary];
+    for (NSString *key in keys) {
+        saved[key] = [defaults objectForKey:key];
+    }
+    [defaults setObject:token forKey:@"PWPushUserId"];
+    [defaults removeObjectForKey:@"PWPushTokenHwid"];
+    [defaults setObject:hwid forKey:@"PWDeviceHwid"];
+    [defaults setObject:registered ? @YES : nil forKey:@"PWRegistrationEverOccured"];
+    [defaults removeObjectForKey:@"PWPushUnregisteredByApp"];
+
+    block();
+
+    for (NSString *key in keys) {
+        [self restoreDefaultsKey:key value:saved[key]];
+    }
+    [defaults synchronize];
 }
 
 @end

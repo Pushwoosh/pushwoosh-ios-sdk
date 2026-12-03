@@ -54,6 +54,36 @@ static NSString *pw_displayNameForViewController(UIViewController *vc) {
     return name;
 }
 
+static BOOL pw_isBundlePathWithinAppBundlePath(NSString *bundlePath, NSString *appPath) {
+    return [bundlePath isEqualToString:appPath] || [bundlePath hasPrefix:[appPath stringByAppendingString:@"/"]];
+}
+
+static BOOL pw_isClassFromAppBundle(Class cls) {
+    return pw_isBundlePathWithinAppBundlePath([NSBundle bundleForClass:cls].bundlePath, NSBundle.mainBundle.bundlePath);
+}
+
+static BOOL pw_isUntrackedScreenController(UIViewController *vc) {
+    Class cls = [vc class];
+    NSString *className = NSStringFromClass(cls);
+    if (cls == [UIViewController class]) {
+        return [pw_displayNameForViewController(vc) isEqualToString:className];
+    }
+
+    BOOL hasSystemKeyboardPrefix = [className hasPrefix:@"UIPrediction"] ||
+                                   [className hasPrefix:@"STK"] ||
+                                   [className hasPrefix:@"UISystemKeyboard"] ||
+                                   [className hasPrefix:@"UITrackingElement"];
+    // App and embedded-framework classes may share these prefixes; only system ones are keyboard UI.
+    return hasSystemKeyboardPrefix && !pw_isClassFromAppBundle(cls);
+}
+
+static BOOL pw_isNewPresentation(UIViewController *vc) {
+    for (UIViewController *controller = vc; controller; controller = controller.parentViewController) {
+        if (controller.isBeingPresented && !controller.isBeingDismissed) return YES;
+    }
+    return NO;
+}
+
 static NSString *pw_screenNameForViewController(UIViewController *vc) {
     NSString *selfName = pw_displayNameForViewController(vc);
 
@@ -67,15 +97,34 @@ static NSString *pw_screenNameForViewController(UIViewController *vc) {
     return selfName;
 }
 
+@interface PWShownScreen : NSObject
+
+@property (nonatomic, weak) UIViewController *controller;
+@property (nonatomic, copy) NSString *name;
+
+@end
+
+@implementation PWShownScreen
+
+@end
+
 @interface PWScreenTrackingManager ()
+
++ (BOOL)isTrackableViewController:(UIViewController *)vc;
+- (void)trackScreenOfViewController:(UIViewController *)vc newPresentation:(BOOL)newPresentation;
 
 @property (nonatomic) BOOL trackingStarted;
 @property (nonatomic) BOOL isWaitingToSendEvent;
 @property (nonatomic, copy, readwrite) NSString *currentScreenName;
+@property (nonatomic) NSMutableArray<PWShownScreen *> *shownScreens;
 
 @end
 
 @implementation PWScreenTrackingManager
+
++ (BOOL)isTrackableViewController:(UIViewController *)vc {
+    return !pw_isSystemUIKitViewController(vc) && !pw_isUntrackedScreenController(vc);
+}
 
 + (instancetype)sharedManager {
     static dispatch_once_t once;
@@ -104,11 +153,12 @@ static NSString *pw_screenNameForViewController(UIViewController *vc) {
 void _replacement_viewDidAppear(UIViewController * self, SEL _cmd, BOOL animated) {
     ((void(*)(id,SEL,BOOL))pw_original_viewDidAppear_Imp)(self, _cmd, animated);
 
-    if (!pw_isSystemUIKitViewController(self)) {
+    if ([PWScreenTrackingManager isTrackableViewController:self]) {
         if ([PWScreenTrackingManager sharedManager].suppressScreenOpened) {
             return;
         }
         if (![PWScreenTrackingManager sharedManager].isWaitingToSendEvent) {
+            BOOL newPresentation = pw_isNewPresentation(self);
 
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(kScreenOpenedEventDelay * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
                 if ([PWScreenTrackingManager sharedManager].suppressScreenOpened) {
@@ -116,19 +166,7 @@ void _replacement_viewDidAppear(UIViewController * self, SEL _cmd, BOOL animated
                     return;
                 }
                 @try {
-                    NSString *screenName = pw_screenNameForViewController(self);
-
-                    [PWScreenTrackingManager sharedManager].currentScreenName = screenName;
-
-                    if ([PWScreenTrackingManager sharedManager].defaultScreenOpenAllowed) {
-                        NSDictionary *attrs = @{
-                            @"device_type": @1,
-                            @"screen_name": screenName,
-                            @"application_version": [PWUtils appVersion] ?: @"",
-                        };
-
-                        [[[PWManagerBridge shared] inAppManager] postEvent:defaultScreenOpenEvent withAttributes:attrs];
-                    }
+                    [[PWScreenTrackingManager sharedManager] trackScreenOfViewController:self newPresentation:newPresentation];
                 } @catch (NSException *exception) {
                     [PushwooshLog pushwooshLog:PW_LL_ERROR
                                      className:self
@@ -143,6 +181,52 @@ void _replacement_viewDidAppear(UIViewController * self, SEL _cmd, BOOL animated
     }
 }
 
+- (void)trackScreenOfViewController:(UIViewController *)vc newPresentation:(BOOL)newPresentation {
+    NSString *screenName = pw_screenNameForViewController(vc);
+    [self rememberShownScreenOfViewController:vc name:screenName];
+    if (!newPresentation && [screenName isEqualToString:self.currentScreenName]) return;
+
+    self.currentScreenName = screenName;
+
+    if (self.defaultScreenOpenAllowed) {
+        [self postScreenOpenEventForScreenName:screenName];
+    }
+}
+
+- (void)rememberShownScreenOfViewController:(UIViewController *)vc name:(NSString *)name {
+    if (!_shownScreens) {
+        _shownScreens = [NSMutableArray new];
+    }
+    NSIndexSet *outdated = [_shownScreens indexesOfObjectsPassingTest:^BOOL(PWShownScreen *screen, NSUInteger idx, BOOL *stop) {
+        return !screen.controller || screen.controller == vc;
+    }];
+    [_shownScreens removeObjectsAtIndexes:outdated];
+
+    PWShownScreen *screen = [PWShownScreen new];
+    screen.controller = vc;
+    screen.name = name;
+    [_shownScreens addObject:screen];
+}
+
+- (PWShownScreen *)visibleShownScreen {
+    for (PWShownScreen *screen in _shownScreens.reverseObjectEnumerator) {
+        UIWindow *window = screen.controller.viewIfLoaded.window;
+        if (window && !window.hidden) {
+            return screen;
+        }
+    }
+    return nil;
+}
+
+- (void)postScreenOpenEventForScreenName:(NSString *)screenName {
+    NSDictionary *attrs = @{
+        @"device_type": @1,
+        @"screen_name": screenName,
+        @"application_version": [PWUtils appVersion] ?: @"",
+    };
+    [[[PWManagerBridge shared] inAppManager] postEvent:defaultScreenOpenEvent withAttributes:attrs];
+}
+
 - (void)swizzle_viewDidAppear {
     Method originalMethod = class_getInstanceMethod([UIViewController class], @selector(viewDidAppear:));
     pw_original_viewDidAppear_Imp = method_setImplementation(originalMethod, (IMP)_replacement_viewDidAppear);
@@ -151,14 +235,11 @@ void _replacement_viewDidAppear(UIViewController * self, SEL _cmd, BOOL animated
 - (void)emitScreenOpenForCurrentScreen {
     if (!_defaultScreenOpenAllowed) return;
     if (_suppressScreenOpened) return;
+
+    self.currentScreenName = [self visibleShownScreen].name;
     if (_currentScreenName.length == 0) return;
 
-    NSDictionary *attrs = @{
-        @"device_type": @1,
-        @"screen_name": _currentScreenName,
-        @"application_version": [PWUtils appVersion] ?: @"",
-    };
-    [[[PWManagerBridge shared] inAppManager] postEvent:defaultScreenOpenEvent withAttributes:attrs];
+    [self postScreenOpenEventForScreenName:_currentScreenName];
 }
 
 @end

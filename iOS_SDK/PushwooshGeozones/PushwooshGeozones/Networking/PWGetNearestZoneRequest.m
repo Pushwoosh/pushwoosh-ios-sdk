@@ -6,24 +6,11 @@
 
 #import "PWGetNearestZoneRequest.h"
 
-static double deg2rad(double deg) {
-	return deg * (3.1415926 / 180.0);
-}
+@interface PWGetNearestZoneRequest ()
 
-static double getDistanceInMeters(CLLocationCoordinate2D start, CLLocationCoordinate2D finish) {
-	double R = 6371;										  // Radius of the earth in km
-	double dLat = deg2rad(finish.latitude - start.latitude);  // deg2rad below
-	double dLon = deg2rad(finish.longitude - start.longitude);
+@property (nonatomic, readwrite, nullable) NSArray<PWGeozone *> *nearestGeozones;
 
-	double a =
-		sin(dLat / 2) * sin(dLat / 2) +
-		cos(deg2rad(start.latitude)) * cos(deg2rad(finish.latitude)) *
-			sin(dLon / 2) * sin(dLon / 2);
-
-	double c = 2 * atan2(sqrt(a), sqrt(1 - a));
-	double d = R * c;  // Distance in km
-	return d * 1000;
-}
+@end
 
 @implementation PWGetNearestZoneRequest
 
@@ -41,50 +28,53 @@ static double getDistanceInMeters(CLLocationCoordinate2D start, CLLocationCoordi
 	return dict;
 }
 
-- (PWGeozone *)processGeozone:(NSDictionary *)geozone {
-    PWGeozone *zone = nil;
+- (PWGeozone *)processGeozone:(id)geozone {
 	if (![geozone isKindOfClass:[NSDictionary class]]) {
+		PWLogWarn(@"Skipping geozone: not a dictionary: %@", geozone);
 		return nil;
 	}
 
-	NSNumber *distance = [geozone pw_numberForKey:@"distance"];
 	NSNumber *lat = [geozone pw_numberForKey:@"lat"];
 	NSNumber *lng = [geozone pw_numberForKey:@"lng"];
-
-	if (distance && lat && lng) {
-		CLLocationDistance properRadius = 150;
-
-		NSNumber *radius = [geozone pw_objectForKey:@"range" ofType:[NSNumber class]];
-		if (radius) {
-			properRadius = [radius doubleValue];
-		}
-
-		NSString *name = [geozone pw_stringForKey:@"name"];
-		if (!name) {
-			name = [[NSUUID UUID] UUIDString];
-		}
-
-		CLLocationCoordinate2D coord = CLLocationCoordinate2DMake([lat doubleValue], [lng doubleValue]);
-		double dist = getDistanceInMeters(_userCoordinate, coord);
-
-		zone = [PWGeozone geozoneWithCenter:coord radius:properRadius distance:dist name:name];
-		zone.pwdist = [distance doubleValue];
+	if (!lat || !lng) {
+		PWLogWarn(@"Skipping geozone: missing or non-numeric lat/lng: %@", geozone);
+		return nil;
 	}
-    return zone;
+
+	CLLocationDistance properRadius = 150;
+	NSNumber *radius = [geozone pw_objectForKey:@"range" ofType:[NSNumber class]];
+	if (radius) {
+		properRadius = [radius doubleValue];
+	}
+
+	NSString *name = [geozone pw_stringForKey:@"name"];
+	if (!name) {
+		name = [[NSUUID UUID] UUIDString];
+	}
+
+	CLLocationCoordinate2D coord = CLLocationCoordinate2DMake([lat doubleValue], [lng doubleValue]);
+	return [PWGeozone geozoneWithCenter:coord radius:properRadius name:name];
 }
 
 - (void)parseResponse:(NSDictionary *)response {
 	NSArray *geozones = [response pw_arrayForKey:@"geozones"];
-    NSMutableArray<PWGeozone *> *nearestGeozones = [NSMutableArray new];
-
-	for (NSDictionary *geozone in geozones) {
-		PWGeozone *zone = [self processGeozone:geozone];
-        if (zone) {
-            [nearestGeozones addObject:zone];
-        }
+	if (!geozones) {
+		return;
 	}
 
-    self.nearestGeozones = nearestGeozones;
+	NSMutableArray<PWGeozone *> *nearestGeozones = [NSMutableArray new];
+	for (id geozone in geozones) {
+		PWGeozone *zone = [self processGeozone:geozone];
+		if (zone) {
+			[nearestGeozones addObject:zone];
+		}
+	}
+
+	if (geozones.count > 0 && nearestGeozones.count == 0) {
+		return;
+	}
+
+	self.nearestGeozones = [nearestGeozones copy];
 }
 
 @end

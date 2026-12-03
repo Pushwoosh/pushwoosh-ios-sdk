@@ -18,6 +18,7 @@
 #import <PushwooshCore/PWInboxMessageInternal+Status.h>
 #import <PushwooshCore/PWManagerBridge.h>
 #import <PushwooshCore/PWInboxBridge.h>
+#import <PushwooshCore/PWInboxMessageButton.h>
 #import "Pushwoosh+Internal.h"
 
 #pragma clang diagnostic push
@@ -28,7 +29,7 @@ NSString * const PWInboxMessagesDidReceiveInPushNotification = @"PWInboxMessages
 
 typedef void (^PWMessageCompletion)(NSArray<NSObject<PWInboxMessageProtocol> *> *messages, NSError *error);
 
-@interface PWInbox ()
+@interface PWInbox () <PWInboxButtonsBridge>
 
 @property (nonatomic) PWInboxStorage *storage;
 #if TARGET_OS_IOS
@@ -382,6 +383,22 @@ typedef void (^PWMessageCompletion)(NSArray<NSObject<PWInboxMessageProtocol> *> 
     [PWInbox actionForMessageWithCode:code runningMessageAction:YES];
 }
 
++ (void)reportButtonClickForMessageWithCode:(NSString *)code buttonId:(NSString *)buttonId {
+    if (code.length == 0 || buttonId.length == 0) {
+        return;
+    }
+    [PWInbox actionForMessageWithCode:code runningMessageAction:NO];
+#if TARGET_OS_IOS
+    PWInboxMessageInternal *message = [[PWInbox sharedInstance].storage messageForCode:code];
+    for (PWInboxMessageButton *button in message.buttons) {
+        if ([button.identifier isEqualToString:buttonId]) {
+            [[PWInbox sharedInstance].service sendButtonClickForMessage:message buttonId:buttonId];
+            break;
+        }
+    }
+#endif
+}
+
 + (id<NSObject>)addObserverForDidReceiveInPushNotificationCompletion:(void (^)(NSArray<NSObject<PWInboxMessageProtocol> *> *messagesAdded))completion {
     id <NSObject> observer = [[NSNotificationCenter defaultCenter] addObserverForName:PWInboxMessagesDidReceiveInPushNotification
                                                                                object:nil
@@ -500,6 +517,10 @@ typedef void (^PWMessageCompletion)(NSArray<NSObject<PWInboxMessageProtocol> *> 
 
 + (void)reportActionForMessageWithCode:(NSString *)code {
     [PWInbox reportActionForMessageWithCode:code];
+}
+
++ (void)reportButtonClickForMessageWithCode:(NSString *)code buttonId:(NSString *)buttonId {
+    [PWInbox reportButtonClickForMessageWithCode:code buttonId:buttonId];
 }
 
 + (void)deleteMessagesWithCodes:(NSArray<NSString *> *)codes {

@@ -91,19 +91,24 @@ open class PushwooshInboxCell: UITableViewCell {
         for button in buttons {
             let uiButton = InboxInlineButton(model: button)
             uiButton.titleLabel?.font = style.buttonFont
-            uiButton.setTitleColor(resolvedTextColor, for: .normal)
+            let isServerButton = button.id != nil
+            uiButton.setTitleColor(isServerButton ? (button.textColor ?? resolvedTextColor) : resolvedTextColor, for: .normal)
             uiButton.setTitle(button.title, for: .normal)
             // Without these the button is drawn and tappable but absent from the
             // accessibility tree, so VoiceOver cannot reach it at all.
             uiButton.isAccessibilityElement = true
             uiButton.accessibilityLabel = button.title
             uiButton.accessibilityTraits = .button
-            uiButton.backgroundColor = resolvedBg
+            uiButton.backgroundColor = isServerButton ? (button.backgroundColor ?? .clear) : resolvedBg
             uiButton.layer.cornerRadius = style.buttonCornerRadius
             uiButton.layer.cornerCurve = .continuous
+            if isServerButton {
+                uiButton.titleLabel?.numberOfLines = 1
+                uiButton.titleLabel?.lineBreakMode = .byTruncatingTail
+            }
             // Liquid Glass tinted with the button colour, so a host's text colour stays readable;
             // without glass support the flat fill above is kept.
-            if style.isLiquidGlass, let tintedGlass = pwInboxTintedGlassEffect(tint: resolvedBg) {
+            if !isServerButton, style.isLiquidGlass, let tintedGlass = pwInboxTintedGlassEffect(tint: resolvedBg) {
                 let glassFX = UIVisualEffectView(effect: tintedGlass)
                 glassFX.translatesAutoresizingMaskIntoConstraints = false
                 glassFX.isUserInteractionEnabled = false

@@ -136,10 +136,17 @@
 
             PWLogDebug(@"getNearestZone completed");
 
-            [wself.regionMonitoring setupNearestGeozone:request.nearestGeozones];
+            NSArray<PWGeozone *> *nearestGeozones = request.nearestGeozones;
+            NSString *message = nil;
+            if (nearestGeozones) {
+                [wself.regionMonitoring setupNearestGeozone:nearestGeozones];
+                message = [NSString stringWithFormat:@"Location sent. Received nearest geozones: %d", (int)nearestGeozones.count];
+            } else {
+                PWLogError(@"getNearestZone response has no usable geozone list, monitored regions kept");
+                message = @"Location sent. Geozone update skipped: no usable geozone list";
+            }
             [wself.locationHelper saveSuccessfulSendLocation];
 
-            NSString *message = [NSString stringWithFormat:@"Location sent. Received nearest geozones: %d, location", (int)[request.nearestGeozones count]];
             [PWLocationLog reportLocation:location
                               withMessage:message
                                   tracker:wself.locationTracker];

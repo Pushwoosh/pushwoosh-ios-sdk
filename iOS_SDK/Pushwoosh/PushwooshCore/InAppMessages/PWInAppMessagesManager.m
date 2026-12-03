@@ -322,7 +322,7 @@ static NSArray<NSString *> *confirmedRegisterUserApplication;
 
         // The overlay is only for an actual wait: on a warm cache the await below reports synchronously,
         // so showing it unconditionally presented and dismissed the loading window on every in-app.
-        if (resource.isDownloaded) {
+        if (resource.isDownloaded && !resource.isDownloading) {
             if (handler)
                 handler(resource, messageHash, nil);
             return;

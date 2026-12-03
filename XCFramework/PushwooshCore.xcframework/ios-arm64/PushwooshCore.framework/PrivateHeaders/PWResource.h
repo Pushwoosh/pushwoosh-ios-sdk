@@ -31,6 +31,10 @@ typedef NS_ENUM(unsigned int, IAResourcePresentationStyle) {
 @property (nonatomic, strong, readonly) NSArray<NSNumber *> *swipeToDismiss;
 @property (nonatomic, readonly) NSTimeInterval updated;
 
+/// md5 of the resource archive as the server names it in `hash`; nil when the server sends none.
+/// Kept in memory only, so a resource restored from the saved catalog has none.
+@property (nonatomic, strong, readonly) NSString *archiveHash;
+
 @property (nonatomic, strong, readonly) NSDictionary *tags;
 
 @property (nonatomic, strong, readonly) PWRichMediaConfig *config;
@@ -45,11 +49,11 @@ typedef NS_ENUM(unsigned int, IAResourcePresentationStyle) {
 - (BOOL)isDownloaded;
 - (void)downloadDataWithCompletion:(PWResourceDownloadCompleteBlock)completion;
 
-/// YES between the start of a zip download and its completion.
+/// YES while a deployment of this resource's code is queued or running, whichever instance asked for it.
 - (BOOL)isDownloading;
 
-/// Reports when this resource's zip is on disk, without deleting a partial file or starting a
-/// second download for the same resource, unlike -downloadDataWithCompletion:.
+/// Reports when this resource's zip is on disk. Unlike -downloadDataWithCompletion:, it waits for every
+/// deployment queued on this code and keeps a folder that is on disk by then.
 - (void)awaitDownloadWithCompletion:(PWResourceDownloadCompleteBlock)completion;
 - (void)getHTMLDataWithCompletion:(void (^)(NSString *, NSError *))completion;
 
@@ -57,6 +61,7 @@ typedef NS_ENUM(unsigned int, IAResourcePresentationStyle) {
 - (NSString *)nativeConfigUrl;
 - (void)deleteData;
 - (NSString *)localPath;
++ (NSString *)localPathForCode:(NSString *)code;
 - (NSString *)configUrl;
 - (BOOL)isRichMedia;
 - (NSString *)postProcessPageWithContent:(NSString *)pageContent;

@@ -71,8 +71,9 @@ public struct PushwooshInboxKitAttributes {
     /// visual chip.
     public var pinIndicatorVisible: Bool = true
 
-    /// When `true`, cells render up to N inline CTA buttons parsed from
-    /// `actionParams["buttons"]`. Disable to ignore the server-supplied
+    /// When `true`, cells render the Control-Panel buttons of the message
+    /// (or, for older messages, the custom-data buttons in
+    /// `actionParams["buttons"]`). Disable to ignore the server-supplied
     /// buttons regardless of payload.
     public var inlineButtonsEnabled: Bool = true
 
@@ -102,7 +103,8 @@ public struct PushwooshInboxKitAttributes {
     ///    If it equals `"banner"`, `"captioned"`, `"classic"`, `"carousel"`,
     ///    `"video"`, or `"wallet"` (case-insensitive), that kind is used.
     /// 2. Otherwise falls back to image/text presence:
-    ///    - image + no title       → `"banner"`
+    ///    - image + no title       → `"banner"`, or `"classic"` when the message has
+    ///      Control-Panel buttons, so they stay visible
     ///    - image + title + body   → `"captioned"`
     ///    - else                   → `"classic"`
     ///
@@ -126,6 +128,12 @@ public struct PushwooshInboxKitAttributes {
 
     /// Error-state message rendered when the inbox load fails.
     public var errorMessage: String = "Couldn't load messages"
+
+    /// Confirmation shown after a copy button puts its text on the pasteboard.
+    /// Empty or whitespace-only text falls back to `Copied`.
+    static let defaultCopyConfirmationText = "Copied"
+
+    public var copyConfirmationText: String = PushwooshInboxKitAttributes.defaultCopyConfirmationText
 
     public init() {
         self.cells = [
@@ -160,13 +168,14 @@ public struct PushwooshInboxKitAttributes {
         let hasImage = resolvedBannerURL(from: message) != nil
         let hasTitle = !(message.title?.isEmpty ?? true)
         let hasText = hasTitle && !(message.message?.isEmpty ?? true)
+        let hasServerButtons = !(message.buttons ?? []).isEmpty
 
         let requested: String
         if let serverType = serverType, ["banner", "captioned", "classic", "carousel", "video", "wallet"].contains(serverType) {
             requested = serverType
         } else {
             switch (hasImage, hasTitle) {
-            case (true, false): requested = "banner"
+            case (true, false): requested = hasServerButtons ? "classic" : "banner"
             case (true, true): requested = hasText ? "captioned" : "classic"
             default: requested = "classic"
             }

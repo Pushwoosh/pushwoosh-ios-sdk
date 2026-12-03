@@ -24,6 +24,7 @@ final class FakeMessage: NSObject, PWInboxMessageProtocol {
     var isActionPerformed: Bool
     var actionParams: [AnyHashable: Any]?
     var attachmentUrl: String?
+    var buttons: [PWInboxMessageButton] = []
 
     init(
         code: String = UUID().uuidString,
@@ -65,6 +66,7 @@ final class TestableInboxFacade: PWInboxFacade {
     private(set) var deleteCalls: [[PWInboxMessageProtocol]] = []
     private(set) var actionCalls: [PWInboxMessageProtocol] = []
     private(set) var reportedActions: [PWInboxMessageProtocol] = []
+    private(set) var buttonClicks: [(code: String, buttonId: String)] = []
     private(set) var markAllAsReadCallCount = 0
     private(set) var deleteAllReadCallCount = 0
 
@@ -135,6 +137,15 @@ final class TestableInboxFacade: PWInboxFacade {
             fake.isActionPerformed = true
         }
     }
+
+    override func reportButtonClick(message: PWInboxMessageProtocol, buttonId: String) {
+        buttonClicks.append((code: message.code ?? "", buttonId: buttonId))
+        // The bridge sends the open along with the click, so storage flips the message like `reportAction`.
+        if let fake = message as? FakeMessage {
+            fake.isRead = true
+            fake.isActionPerformed = true
+        }
+    }
 }
 
 /// Spy delegate for ``PushwooshInboxKitDelegate`` callbacks.
@@ -142,11 +153,13 @@ final class SpyInboxDelegate: PushwooshInboxKitDelegate {
     var didSelectReturn: Bool = true
     var shouldDeleteReturn: Bool = true
     var didTapButtonReturn: Bool = true
+    var onDidTapButton: (() -> Void)?
     private(set) var willDisplayCalls: [(IndexPath, PWInboxMessageProtocol)] = []
     private(set) var didSelectCalls: [PWInboxMessageProtocol] = []
     private(set) var shouldDeleteCalls: [PWInboxMessageProtocol] = []
     private(set) var didRefreshCalls: [(Int, Error?)] = []
     private(set) var didDismissCallCount = 0
+    private(set) var tappedButtons: [PushwooshInboxButton] = []
 
     func inboxKit(_ vc: PushwooshInboxKitViewController, willDisplay message: PWInboxMessageProtocol, at indexPath: IndexPath) {
         willDisplayCalls.append((indexPath, message))
@@ -173,7 +186,9 @@ final class SpyInboxDelegate: PushwooshInboxKitDelegate {
     func inboxKit(_ vc: PushwooshInboxKitViewController,
                   didTapButton button: PushwooshInboxButton,
                   onMessage message: PWInboxMessageProtocol) -> Bool {
-        didTapButtonReturn
+        tappedButtons.append(button)
+        onDidTapButton?()
+        return didTapButtonReturn
     }
 }
 

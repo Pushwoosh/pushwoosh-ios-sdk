@@ -7,6 +7,7 @@
 #if TARGET_OS_IOS || TARGET_OS_TV
 #import "PWInAppStorage.h"
 #import "PWResource.h"
+#import "PWResourceDeployer.h"
 #import "PWRequestManager.h"
 #import "PWNetworkModule.h"
 #import "PWGetResourcesRequest.h"
@@ -117,11 +118,11 @@ static dispatch_once_t inAppStorageOncePred;
 
 	[[NSUserDefaults standardUserDefaults] synchronize];
 
-	if (resource.isDownloaded && oldResource.updated == resource.updated) {
-		return resource;
+	if (oldResource.updated != resource.updated) {
+		[resource downloadDataWithCompletion:nil];
+	} else if (resource.isDownloading || !resource.isDownloaded) {
+		[resource awaitDownloadWithCompletion:nil];
 	}
-
-	[resource downloadDataWithCompletion:nil];
 
 	return resource;
 }
@@ -231,6 +232,7 @@ static dispatch_once_t inAppStorageOncePred;
               downloadsReady:(void (^)(void))downloadsReady {
     NSMutableDictionary *currentResources = [_resources mutableCopy];
     NSMutableSet *oldResources = [NSMutableSet new];
+    NSMutableArray<PWResource *> *departedResources = [NSMutableArray new];
 
     for (PWResource *resource in currentResources.allValues) {
         PWResource *newResource = resources[resource.code];
@@ -241,7 +243,9 @@ static dispatch_once_t inAppStorageOncePred;
 
     for (PWResource *resource in oldResources) {
         if (!resource.locked) {
-            [resource deleteData];
+            if (!resources[resource.code]) {
+                [departedResources addObject:resource];
+            }
             [currentResources removeObjectForKey:resource.code];
         }
     }
@@ -253,13 +257,23 @@ static dispatch_once_t inAppStorageOncePred;
         if (existingResource.locked) {
             continue;
         }
-        if (!resource.isDownloaded || existingResource.updated != resource.updated) {
+        if (existingResource.updated != resource.updated) {
             dispatch_group_enter(group);
             [resource downloadDataWithCompletion:^(NSError *error) {
                 dispatch_group_leave(group);
             }];
+        } else if (resource.isDownloading || !resource.isDownloaded) {
+            dispatch_group_enter(group);
+            [resource awaitDownloadWithCompletion:^(NSError *error) {
+                dispatch_group_leave(group);
+            }];
         }
         currentResources[resource.code] = resource;
+    }
+
+    /// Queued behind this sync's deployments, so a code on its archive that is not busy with earlier work copies a departed folder first.
+    for (PWResource *resource in departedResources) {
+        [[PWResourceDeployer sharedDeployer] removeFolderOfResource:resource];
     }
 
     _resources = currentResources;

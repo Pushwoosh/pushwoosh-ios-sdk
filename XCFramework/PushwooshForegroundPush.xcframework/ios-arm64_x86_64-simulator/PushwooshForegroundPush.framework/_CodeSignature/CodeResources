@@ -6,7 +6,7 @@
 	<dict>
 		<key>Frameworks/PushwooshBridge.framework/Info.plist</key>
 		<data>
-		xw6z2/8Kcg9peyk8AXNrg8Vlu50=
+		OhXuV/0x3l12Ua84fO6Sf1HP1QQ=
 		</data>
 		<key>Frameworks/PushwooshBridge.framework/PrivacyInfo.xcprivacy</key>
 		<data>
@@ -14,15 +14,15 @@
 		</data>
 		<key>Frameworks/PushwooshBridge.framework/PushwooshBridge</key>
 		<data>
-		5Mzds8oecgcRCmWrLxiRIyxT328=
+		MaLsKe9sUJPLLSkjl1PLMJJ2oF8=
 		</data>
 		<key>Frameworks/PushwooshBridge.framework/_CodeSignature/CodeResources</key>
 		<data>
-		elm/jf+vTkApynKWnwSeuQJ9HzE=
+		AWohOdKNQqixBZF548cN2H4NtpY=
 		</data>
 		<key>Frameworks/PushwooshCore.framework/Info.plist</key>
 		<data>
-		6paTwLPH73HDoq+NvE+plZJdHT4=
+		PNGiAfLtdyMFV2HXfy17rgsgkDQ=
 		</data>
 		<key>Frameworks/PushwooshCore.framework/PrivacyInfo.xcprivacy</key>
 		<data>
@@ -30,11 +30,11 @@
 		</data>
 		<key>Frameworks/PushwooshCore.framework/PushwooshCore</key>
 		<data>
-		dce8pPZxNRm+AG/Qb6Kt8RgOuxc=
+		RCcP3COPRhgYwjtvbEUyysx2nIg=
 		</data>
 		<key>Frameworks/PushwooshCore.framework/_CodeSignature/CodeResources</key>
 		<data>
-		RUOBZjkDsqyinXQpDQv+gIxQ+uw=
+		wHPYDD5PXIMGpyd1KJGFTEcskPY=
 		</data>
 		<key>Headers/PushwooshForegroundPush.h</key>
 		<data>
@@ -42,7 +42,7 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		xOejGmQRGohJX4GJUY1MZSv8//c=
+		zf0xBN3sS7G9qkPt6ykbTwbwLEI=
 		</data>
 		<key>Modules/PushwooshForegroundPush.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<data>
@@ -99,7 +99,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			M2JfdElzQDBYzsSLOn7GZHa8SD3382ch1tsxzpSLVhg=
+			UpFLZselu9zGsmrwwSPR2xSGRFVccRulDujWBmzSimg=
 			</data>
 		</dict>
 		<key>Frameworks/PushwooshBridge.framework/PrivacyInfo.xcprivacy</key>
@@ -113,21 +113,21 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			rvuiu0xoTYTQ9MqexxGIlVFi0vVfKPU09hV3XwIH/QE=
+			m9kHdJiFduXvoXeUp6uXEjcoZnO/18eRcnkf+idEV88=
 			</data>
 		</dict>
 		<key>Frameworks/PushwooshBridge.framework/_CodeSignature/CodeResources</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			mLiBQzXV293NgpSTcYko7IG4sG26rjNZox0XE4RvrV0=
+			jFEsegjCAtmNljzpJblysugHTDqQD9oOTIQE+X4K9Vs=
 			</data>
 		</dict>
 		<key>Frameworks/PushwooshCore.framework/Info.plist</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			0LTNcZk2hPYkNH2ZMfAVcePvNyvGaySaoHfdAAfqyMs=
+			afBeYxrieXTp95d4cQ+TnpsjVTnxheh9CqNcA3q26W0=
 			</data>
 		</dict>
 		<key>Frameworks/PushwooshCore.framework/PrivacyInfo.xcprivacy</key>
@@ -141,14 +141,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			eGq86DfQdP0CmW/SP6WEGzfC1Ui0aU1YBWHRTl+aXKo=
+			yp1JYQ1Aj4k9achUEuJKo2fYLt43c1XaKuSoNwURzpM=
 			</data>
 		</dict>
 		<key>Frameworks/PushwooshCore.framework/_CodeSignature/CodeResources</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			YKR5NjVypmRstQUD0/wIQG1Tjtq0Sqg251vH/8+ere0=
+			RvTyRi731Mwk/QJESblov/QwdcpxNq2x8pdZPLsoSBA=
 			</data>
 		</dict>
 		<key>Headers/PushwooshForegroundPush.h</key>

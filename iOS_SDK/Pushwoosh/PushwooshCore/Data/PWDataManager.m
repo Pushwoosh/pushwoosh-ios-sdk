@@ -234,11 +234,9 @@
                 [self performDeviceMigrationWithCompletion:^(NSError *error) {
                     if (!error) {
                         [[PWPreferences preferences] saveCurrentHWIDtoUserDefaults]; //forget previous HWID
-
-                        if ([PWManagerBridge shared].getPushToken) {
-                            [PWPreferences preferences].lastRegTime = nil;
-                            [[PWManagerBridge shared] registerForPushNotifications];
-                        }
+                        [PushwooshLog pushwooshLog:PW_LL_INFO className:self message:@"Device migration from the previous HWID completed"];
+                    } else {
+                        [PushwooshLog pushwooshLog:PW_LL_WARN className:self message:@"Device migration from the previous HWID failed, it is repeated on the next launch"];
                     }
                 }];
             }
@@ -258,12 +256,10 @@
     PWGetTagsRequest *request = [PWGetTagsRequest new];
     request.usePreviousHWID = YES;
     [self.requestManager sendRequest:request completion:^(NSError *error) {
-        if (error) {
-            if (completion) {
-                completion(error);
-            }
-        } else if (request.tags) {
+        if (error == nil && request.tags.count > 0) {
             [self setTags:request.tags withCompletion:completion];
+        } else if (completion) {
+            completion(error);
         }
     }];
 }

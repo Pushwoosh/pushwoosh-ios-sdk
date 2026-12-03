@@ -15,5 +15,6 @@
 + (NSInteger)readStatusForNetwork;
 + (NSInteger)actionStatusForNetwork;
 + (NSInteger)deleteStatusForNetwork;
++ (NSInteger)buttonClickStatusForNetwork;
 
 @end

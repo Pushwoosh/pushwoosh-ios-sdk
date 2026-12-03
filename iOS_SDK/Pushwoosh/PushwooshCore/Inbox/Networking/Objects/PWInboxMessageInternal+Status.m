@@ -24,6 +24,10 @@
     return 4;
 }
 
++ (NSInteger)buttonClickStatusForNetwork {
+    return 6;
+}
+
 + (NSInteger)readStatusForNetwork {
     return 2;
 }

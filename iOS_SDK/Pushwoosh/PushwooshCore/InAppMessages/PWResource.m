@@ -7,9 +7,7 @@
 #if TARGET_OS_IOS || TARGET_OS_TV
 #import "PWPushRuntime.h"
 #import "PWResource.h"
-#import "PWZipArchive.h"
-#import "PWRequestManager.h"
-#import "PWNetworkModule.h"
+#import "PWResourceDeployer.h"
 #import "NSDictionary+PWDictUtils.h"
 #import "PWUtils.h"
 #import "PWCache.h"
@@ -165,6 +163,7 @@ static NSDictionary<NSString *, NSString *> *PWCountryNameByCode(void) {
         id closeButtonValue = [dictionary pw_objectForKey:@"closeButtonType" ofTypes:@[ [NSString class], [NSNumber class] ]];
         _closeButton = [closeButtonValue boolValue];
         _tags = [dictionary pw_dictionaryForKey:@"tags"];
+        _archiveHash = [dictionary pw_stringForKey:@"hash"];
 
         if (!_code || !updatedValue || !_url) {
             [PushwooshLog pushwooshLog:PW_LL_ERROR
@@ -212,6 +211,10 @@ static NSDictionary<NSString *, NSString *> *PWCountryNameByCode(void) {
 }
 
 - (NSString *)localPath {
+    return [PWResource localPathForCode:_code];
+}
+
++ (NSString *)localPathForCode:(NSString *)code {
     NSFileManager *fileManager = [NSFileManager defaultManager];
     NSArray *urls = [fileManager URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask];
     NSString *directory = [(NSURL *)urls[0] path];
@@ -220,17 +223,17 @@ static NSDictionary<NSString *, NSString *> *PWCountryNameByCode(void) {
     if ([WKWebView instancesRespondToSelector:@selector(loadFileURL:allowingReadAccessToURL:)]) { //>=iOS 9
         directory = [directory stringByAppendingPathComponent:@"InAppMessages"];
         [[NSFileManager defaultManager] createDirectoryAtPath:directory withIntermediateDirectories:YES attributes:nil error:nil];
-        return [directory stringByAppendingPathComponent:_code];
+        return [directory stringByAppendingPathComponent:code];
     } else {  // fix for iOS 8 (https://stackoverflow.com/a/26054170/9770357)
         directory = NSTemporaryDirectory();
-        directory = [[directory stringByAppendingPathComponent:@"InAppMessages"] stringByAppendingPathComponent:_code];
+        directory = [[directory stringByAppendingPathComponent:@"InAppMessages"] stringByAppendingPathComponent:code];
         [[NSFileManager defaultManager] createDirectoryAtPath:directory withIntermediateDirectories:YES attributes:nil error:nil];
         return [directory stringByAppendingPathComponent:@"www"];
     }
 #elif TARGET_OS_TV
     directory = [directory stringByAppendingPathComponent:@"InAppMessages"];
     [[NSFileManager defaultManager] createDirectoryAtPath:directory withIntermediateDirectories:YES attributes:nil error:nil];
-    return [directory stringByAppendingPathComponent:_code];
+    return [directory stringByAppendingPathComponent:code];
 #endif
 }
 
@@ -256,9 +259,11 @@ static NSDictionary<NSString *, NSString *> *PWCountryNameByCode(void) {
     }
 }
 
-- (void)downloadDataWithCompletion:(PWResourceDownloadCompleteBlock)completion {
-    [self deleteData];
+- (BOOL)isDownloading {
+    return _downloading || [[PWResourceDeployer sharedDeployer] hasQueuedWorkOnCode:_code];
+}
 
+- (void)downloadDataWithCompletion:(PWResourceDownloadCompleteBlock)completion {
     @synchronized(_downloadListeners) {
         _lastError = nil;
         self.downloading = YES;
@@ -266,35 +271,22 @@ static NSDictionary<NSString *, NSString *> *PWCountryNameByCode(void) {
 
     [self registerDownloadListener:completion];
 
-    [self beginNetworkDownload];
+    [self deployReplacingContent:YES];
 }
 
-/// Fires the zip request and wires its completion into `_downloadListeners`. Assumes the caller has
-/// already raised `downloading` and registered its own listener under `@synchronized(_downloadListeners)`.
-- (void)beginNetworkDownload {
-    void (^innerCompletionHandler)(NSError *error) = ^(NSError *error) {
-        @synchronized(_downloadListeners) {
-            _lastError = error;
+/// Queues the deployment and wires its outcome into `_downloadListeners`. Assumes the caller has
+/// already raised `downloading` under `@synchronized(_downloadListeners)`.
+- (void)deployReplacingContent:(BOOL)replacingContent {
+    [[PWResourceDeployer sharedDeployer] deployResource:self replacingContent:replacingContent completion:^(NSError *error) {
+        @synchronized(self->_downloadListeners) {
+            self->_lastError = error;
             self.downloading = NO;
-            for (PWResourceDownloadCompleteBlock listener in _downloadListeners) {
+            for (PWResourceDownloadCompleteBlock listener in self->_downloadListeners) {
                 dispatch_async(dispatch_get_main_queue(), ^{
                     listener(error);
                 });
             }
-            [_downloadListeners removeAllObjects];
-        }
-    };
-    [[PWNetworkModule module].requestManager downloadDataFromURL:[NSURL URLWithString:_url] withCompletion:^(NSString *location, NSError *error) {
-        if (!error) {
-            NSString *temporaryLocation = NSTemporaryDirectory();
-            temporaryLocation = [[temporaryLocation stringByAppendingPathComponent:[location lastPathComponent]] stringByAppendingString:@"_42"];
-            [[NSFileManager defaultManager] moveItemAtPath:location toPath:temporaryLocation error:nil];
-
-            [self processZipFileAtLocation:temporaryLocation completion:^(NSError *error) {
-                innerCompletionHandler(error);
-            }];
-        } else {
-            innerCompletionHandler(error);
+            [self->_downloadListeners removeAllObjects];
         }
     }];
 }
@@ -304,12 +296,12 @@ static NSDictionary<NSString *, NSString *> *PWCountryNameByCode(void) {
     BOOL shouldStartDownload = NO;
 
     @synchronized(_downloadListeners) {
-        if ([self isDownloaded]) {
-            alreadyOnDisk = YES;
-        } else if (self.downloading) {
+        if (_downloading) {
             if (completion) {
                 [_downloadListeners addObject:completion];
             }
+        } else if ([self isDownloaded] && ![[PWResourceDeployer sharedDeployer] hasQueuedWorkOnCode:_code]) {
+            alreadyOnDisk = YES;
         } else {
             /// Flip downloading in the same lock as the check, closing the start-vs-park race.
             shouldStartDownload = YES;
@@ -329,53 +321,8 @@ static NSDictionary<NSString *, NSString *> *PWCountryNameByCode(void) {
     }
 
     if (shouldStartDownload) {
-        [self deleteData];
-        [self beginNetworkDownload];
+        [self deployReplacingContent:NO];
     }
-}
-
-- (void)processZipFileAtLocation:(NSString *)location completion:(void (^)(NSError *error))completion{
-    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0ul), ^{
-        void (^completionWrapper)(NSString *errorString) = ^(NSString *errorString) {
-            NSError *error = nil;
-            if (errorString) {
-                [PushwooshLog pushwooshLog:PW_LL_ERROR className:self message:errorString];
-                error = [PWUtils pushwooshError:errorString];
-            }
-            if (completion) {
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    completion(error);
-                });
-            }
-        };
-        NSString *temporaryDict = NSTemporaryDirectory();
-        temporaryDict = [temporaryDict stringByAppendingPathComponent:_code];
-        [[NSFileManager defaultManager] createDirectoryAtPath:temporaryDict withIntermediateDirectories:NO attributes:nil error:nil];
-
-        PWZipArchive *archive = [PWZipArchive new];
-        BOOL result = [archive unzipOpenFile:location];
-
-        if (!result) {
-            completionWrapper([NSString stringWithFormat:@"InApp: %@ is not a zip archive!", _url]);
-            return;
-        }
-
-        result = [archive unzipFileTo:temporaryDict overWrite:YES];
-        if (!result) {
-            completionWrapper([NSString stringWithFormat:@"InApp: %@ failed to extract!", _url]);
-            return;
-        }
-
-        [archive unzipCloseFile];
-        [self deleteData];
-
-        NSError *error = nil;
-        if (![[NSFileManager defaultManager] moveItemAtPath:temporaryDict toPath:[self localPath] error:&error]) {
-            completionWrapper([NSString stringWithFormat:@"Failed to move %@, error: %@", _url, error.localizedDescription]);
-            return;
-        }
-        completionWrapper(nil);
-    });
 }
 
 - (void)readConfig {
@@ -401,7 +348,7 @@ static NSDictionary<NSString *, NSString *> *PWCountryNameByCode(void) {
         return;
 
     @synchronized(_downloadListeners) {
-        if (_lastError || [self isDownloaded]) {
+        if (!_downloading && (_lastError || [self isDownloaded])) {
             completion(_lastError);
         } else {
             [_downloadListeners addObject:completion];

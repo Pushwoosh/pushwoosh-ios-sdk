@@ -68,6 +68,7 @@ static NSString *const KeyInAppSavedResources = @"InAppSavedResources";
 }
 
 - (void)tearDown {
+    [self.mockRequestManager failAllDownloadsWithError:[NSError errorWithDomain:@"pushwoosh" code:-10 userInfo:nil]];
     [self drainPendingStorageWorkBeforeTeardown];
 
     [self.configMock stopMocking];
@@ -194,14 +195,6 @@ static const NSUInteger kPWInAppStorageSettleHops = 2;
     XCTAssertEqual([XCTWaiter waitForExpectations:@[expectation] timeout:2], XCTWaiterResultCompleted);
 }
 
-- (void)waitUntilDownloadRequestCountReaches:(NSUInteger)expected {
-    NSPredicate *predicate = [NSPredicate predicateWithBlock:^BOOL(PWRequestManagerMock *mock, NSDictionary *bindings) {
-        return mock.downloadRequestCount >= expected;
-    }];
-    XCTestExpectation *reached = [self expectationForPredicate:predicate evaluatedWithObject:self.mockRequestManager handler:nil];
-    XCTAssertEqual([XCTWaiter waitForExpectations:@[reached] timeout:2], XCTWaiterResultCompleted);
-}
-
 - (NSDictionary *)catalogResponseWithCount:(NSUInteger)count {
     NSMutableArray *inApps = [NSMutableArray new];
     for (NSUInteger i = 1; i <= count; i++) {
@@ -267,9 +260,10 @@ static const NSUInteger kPWInAppStorageSettleHops = 2;
 
     XCTAssertEqual(completionCalls, 1u);
     XCTAssertNil(reported);
+    XCTAssertTrue([self.mockRequestManager waitUntilDownloadRequestCountReaches:5]);
     XCTAssertEqual(self.mockRequestManager.downloadRequestCount, 5u, @"all five zips download in the background");
 
-    [self.mockRequestManager releaseDownloadsWithLocation:nil error:[NSError errorWithDomain:@"pushwoosh" code:-7 userInfo:nil]];
+    [self.mockRequestManager failAllDownloadsWithError:[NSError errorWithDomain:@"pushwoosh" code:-7 userInfo:nil]];
     [self drainMainQueue];
     [self removeLocalDataForCatalogOfCount:5];
 }
@@ -307,7 +301,7 @@ static const NSUInteger kPWInAppStorageSettleHops = 2;
     XCTAssertEqual(completionCalls, 1u);
     XCTAssertNil(clientError);
 
-    [self waitUntilDownloadRequestCountReaches:1];
+    XCTAssertTrue([self.mockRequestManager waitUntilDownloadRequestCountReaches:1]);
 
     XCTAssertEqual(handlerCalls, 0u, @"presentation must still be waiting for the zip");
     XCTAssertEqual(self.mockRequestManager.downloadRequestCount, 1u);
@@ -335,13 +329,14 @@ static const NSUInteger kPWInAppStorageSettleHops = 2;
         [reloaded fulfill];
     }];
 
-    [self waitUntilDownloadRequestCountReaches:2];
+    XCTAssertTrue([self.mockRequestManager waitUntilDownloadRequestCountReaches:2]);
 
     XCTAssertEqual(reloadCalls, 0u, @"reload must not report while zips are still downloading");
     XCTAssertEqual(self.mockRequestManager.downloadRequestCount, 2u);
 
-    [self releaseDownloadsWithError:[NSError errorWithDomain:@"pushwoosh" code:-9 userInfo:nil] untilFulfilled:reloaded];
+    [self.mockRequestManager failAllDownloadsWithError:[NSError errorWithDomain:@"pushwoosh" code:-9 userInfo:nil]];
 
+    XCTAssertEqual([XCTWaiter waitForExpectations:@[reloaded] timeout:2], XCTWaiterResultCompleted);
     XCTAssertEqual(reloadCalls, 1u);
     [self removeLocalDataForCatalogOfCount:2];
 }

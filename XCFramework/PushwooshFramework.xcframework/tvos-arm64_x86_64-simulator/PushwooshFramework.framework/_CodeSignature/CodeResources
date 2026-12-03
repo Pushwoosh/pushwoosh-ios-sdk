@@ -6,7 +6,7 @@
 	<dict>
 		<key>Headers/PWInbox.h</key>
 		<data>
-		CaVoNj20cvujEFdAu7jZp0nTWuc=
+		MGFXqFdJdfyo+e3A4lQ2nn6OZ1w=
 		</data>
 		<key>Headers/PWMessaging.h</key>
 		<data>
@@ -26,7 +26,7 @@
 		</data>
 		<key>Headers/PushwooshFramework.h</key>
 		<data>
-		QZKcmVdDdOtKD49do8GTtBst4yU=
+		SyRwG9CO7ys8tJYuSPT29svt91M=
 		</data>
 		<key>Headers/PushwooshNotificationServiceExtension.h</key>
 		<data>
@@ -34,7 +34,7 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		XsOyrsmrAufPCukCGu0dpMmu/9Q=
+		5JnaYOF1MEqRkd4Y28nVnPXRiTo=
 		</data>
 		<key>Modules/PushwooshFramework.swiftmodule/arm64-apple-tvos-simulator.abi.json</key>
 		<data>
@@ -91,7 +91,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			LRxdlzunt1QDL/eCJ+M+afqCL8AJ7ZJFQZeMlODjE+o=
+			/7H6k3jEvW0Oer9sHFZKlfpZQhxByqPXZlwkh1NO4Ho=
 			</data>
 		</dict>
 		<key>Headers/PWMessaging.h</key>
@@ -126,7 +126,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			y3KR4BjAFWj+SojHHN3oOLBxdYm7aYTY9zJogALZZwE=
+			zEfbh+lNih6vyiujZhf2jAas0Z8BG6nE1Y6Ky7go45Y=
 			</data>
 		</dict>
 		<key>Headers/PushwooshNotificationServiceExtension.h</key>

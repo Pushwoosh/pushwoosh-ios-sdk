@@ -46,15 +46,19 @@
 		</data>
 		<key>Headers/PWInboxBridge.h</key>
 		<data>
-		I9JQRRDi1918EcGMK2K1AI4Lau8=
+		Kx3BBSrrop8fedkY6vNHdkFfbtE=
+		</data>
+		<key>Headers/PWInboxMessageButton.h</key>
+		<data>
+		+U9Ec+R332AwtqiTvjs3gihf24M=
 		</data>
 		<key>Headers/PWInboxMessageInternal+Status.h</key>
 		<data>
-		zf9ssSph044kH/NkAcmb3XLDCD0=
+		4143vuBARMThgqldpHVuIIpb0HA=
 		</data>
 		<key>Headers/PWInboxMessageInternal.h</key>
 		<data>
-		tvS7mmIjYDNBkIayqS33X6wZkck=
+		StkCI8eZj+QxDnVgeT8zCnrhBV4=
 		</data>
 		<key>Headers/PWInboxMessagesRequest.h</key>
 		<data>
@@ -62,7 +66,7 @@
 		</data>
 		<key>Headers/PWInboxService.h</key>
 		<data>
-		DqlEEYdyWOWE7xc0BmhRsADEGxw=
+		nyhUMHz5wIh8iJFaeOJI0I+GfEU=
 		</data>
 		<key>Headers/PWInboxStorage.h</key>
 		<data>
@@ -74,11 +78,11 @@
 		</data>
 		<key>Headers/PWInboxTypes.h</key>
 		<data>
-		9uU11A7/GcSFg4E5RRtKK71i3oM=
+		cWE5P6sp3BJ2NUrK37mvdPO0FJQ=
 		</data>
 		<key>Headers/PWInboxUpdateStatusRequest.h</key>
 		<data>
-		GK9uUAabUuDjMcUdB52ojDYJpjQ=
+		VmMkHtHwpdle1FWv+gM7nIQ1yNw=
 		</data>
 		<key>Headers/PWInlineHTMLView.h</key>
 		<data>
@@ -126,7 +130,7 @@
 		</data>
 		<key>Headers/PWPreferences.h</key>
 		<data>
-		/eWx/qNKiez2VGNe78OqhAYgWHw=
+		I3urSYosIkDlVHXNO9g4/aBDaPc=
 		</data>
 		<key>Headers/PWPushPrimerBuilder.h</key>
 		<data>
@@ -174,7 +178,7 @@
 		</data>
 		<key>Headers/PushwooshCore.h</key>
 		<data>
-		rM1wL0UCHkjarFQ4tJg2SWZ2rzg=
+		9Ats4k+aAYUInCaGIQ3KijxFPIY=
 		</data>
 		<key>Headers/PushwooshLog.h</key>
 		<data>
@@ -182,7 +186,7 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		Y4n+UIV4Fb6SbDTt0zo8/yT9vvw=
+		vXG+NDQB+YKZzkiC/DNKnGKdyR4=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -298,7 +302,7 @@
 		</data>
 		<key>PrivateHeaders/PWResource.h</key>
 		<data>
-		7o8mwlNuc5WVu9bBhvrfEgt2L9o=
+		IiPSy0KMWdu6beTpEh8Dpbvz2ck=
 		</data>
 		<key>PrivateHeaders/PWRichMedia+Internal.h</key>
 		<data>
@@ -425,21 +429,28 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			r1D3mlUoD+dIxLezEFnsV8u8q0qd4akEof8jDoijj74=
+			e/aZzF3MTvvLJrP+h8+kOqBDc/MGWaU39xVgwFpbFbM=
+			</data>
+		</dict>
+		<key>Headers/PWInboxMessageButton.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			uk1l3pY/WAKkQ5wfVTCk2A3UJ+K+tK5+Aj+0x2cDkJc=
 			</data>
 		</dict>
 		<key>Headers/PWInboxMessageInternal+Status.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			2ZwOb2OCrkc+s9rG83x923pXB2M6i8PRAZCgfK2FVgA=
+			55KUyEcGMpaY/1Bz1Mmxg7SnMnPMgGn+EGkAPZ+lXPg=
 			</data>
 		</dict>
 		<key>Headers/PWInboxMessageInternal.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			IS945ZivHO1x2XsbbJW3aLP3ZvMNYjfH9+rHxkEnpI0=
+			Z9stbxeOE0Gk9VSDRoHXPeBISXqBcspK9YwjGOXnS5A=
 			</data>
 		</dict>
 		<key>Headers/PWInboxMessagesRequest.h</key>
@@ -453,7 +464,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			VpbXKKBNNB4fKIRb7T9je2PtVNUcDYcIS45MUaBPIDs=
+			R3eqkFzSkHJBMWjj2zBpbAzWYBvyK/XnKJlGolRK/j8=
 			</data>
 		</dict>
 		<key>Headers/PWInboxStorage.h</key>
@@ -474,14 +485,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			hNqnRvD/HPK2vDknZ7WPqfwFiF+Qb0LejggSgN4UyqA=
+			n5St+PMBUanQksPx275lz5BGL0CuvGIVCLhLmhzXvMU=
 			</data>
 		</dict>
 		<key>Headers/PWInboxUpdateStatusRequest.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			DbbrRQZ3GwpofQcWGdjo0iSJ4FGdTJIWuCnqXQgGUv8=
+			we+ev2R1EHexcKktuRptixGIn+ypM571s4Ros06+nMQ=
 			</data>
 		</dict>
 		<key>Headers/PWInlineHTMLView.h</key>
@@ -565,7 +576,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			iP4TLkdx4xVe+RZ2FRrGw3jRi6n6C/r1YPidnBuBPLA=
+			Bh4vsu0OXM4Grgbqa0cYz1PSb2rN9A15gH+ZADUNFDQ=
 			</data>
 		</dict>
 		<key>Headers/PWPushPrimerBuilder.h</key>
@@ -649,7 +660,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			bUsEYel/vDfnrxwD8VLETKm4KMTSYj7E2zKqXgkIisg=
+			BO6Rozzb9WavYhCFSKV2se4165HFtkPhPLCU45+hzTo=
 			</data>
 		</dict>
 		<key>Headers/PushwooshLog.h</key>
@@ -859,7 +870,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			GA6o2P8y+pxjI0jaepNBreGGNtfX6aL6B9iA29WMEmY=
+			5HnXPmJzS7wSel7Vu/ftup1AJ3dIHAPJv1NvSOGgzuc=
 			</data>
 		</dict>
 		<key>PrivateHeaders/PWRichMedia+Internal.h</key>

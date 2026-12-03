@@ -199,6 +199,17 @@ Subscribe for messages with no action performed count changes. @warning You need
 /// Reports the open without running the message action, for UI that already opened its own destination.
 + (void)reportActionForMessageWithCode:(NSString *_Null_unspecified)code;
 
+/// Reports a tap on a Control-Panel button of an Inbox card.
+///
+/// Call it on every tap of a server button, whether its action succeeded or not. It counts the open
+/// of the message and the click on the button; there is no result and no error. Nothing is sent
+/// for an unknown or push-only message, and no click is sent for an id that is not in the message's `buttons`.
+///
+/// ```swift
+/// Pushwoosh.inbox.reportButtonClickForMessage(withCode: message.code, buttonId: button.identifier)
+/// ```
++ (void)reportButtonClickForMessageWithCode:(NSString *_Null_unspecified)code buttonId:(NSString *_Null_unspecified)buttonId;
+
 /// Deletes the messages with these codes.
 + (void)deleteMessagesWithCodes:(NSArray<NSString *> *_Null_unspecified)codes;
 

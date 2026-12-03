@@ -54,6 +54,7 @@ public struct PushwooshInboxKitAttributes {
   public var style: PushwooshInboxKit.PushwooshInboxKitAttributes.Style
   public var emptyMessage: Swift.String
   public var errorMessage: Swift.String
+  public var copyConfirmationText: Swift.String
   public init()
   public static let defaultCellKindResolver: (_ message: any PushwooshCore.PWInboxMessageProtocol) -> Swift.String
   public static func defaultTransform(pinningEnabled: Swift.Bool) -> ([any PushwooshCore.PWInboxMessageProtocol]) -> [any PushwooshCore.PWInboxMessageProtocol]
@@ -155,6 +156,7 @@ extension PushwooshInboxKit.PushwooshInboxKitDelegate {
   @objc @_Concurrency.MainActor(unsafe) public func setPinningEnabled(_ enabled: Swift.Bool)
   @objc @_Concurrency.MainActor(unsafe) public func setPinIndicatorVisible(_ visible: Swift.Bool)
   @objc @_Concurrency.MainActor(unsafe) public func setInlineButtonsEnabled(_ enabled: Swift.Bool)
+  @objc @_Concurrency.MainActor(unsafe) public func setCopyConfirmationText(_ text: Swift.String)
   @objc @_Concurrency.MainActor(unsafe) public func setForceCellKind(_ rawValue: Swift.String?)
   @objc @_Concurrency.MainActor(unsafe) public func setButtonBackgroundColor(_ color: UIKit.UIColor)
   @objc @_Concurrency.MainActor(unsafe) public func setButtonTextColor(_ color: UIKit.UIColor)
@@ -214,6 +216,7 @@ extension PushwooshInboxKit.PushwooshInboxKitViewController : PassKit.PKAddPasse
 }
 public enum PushwooshInboxButtonAction {
   case openURL(Foundation.URL)
+  case copy(Swift.String)
   case dismiss
   case markRead
   case custom([Swift.String : Any])
@@ -221,7 +224,10 @@ public enum PushwooshInboxButtonAction {
 public struct PushwooshInboxButton {
   public let title: Swift.String
   public let action: PushwooshInboxKit.PushwooshInboxButtonAction
-  public init(title: Swift.String, action: PushwooshInboxKit.PushwooshInboxButtonAction)
+  public let id: Swift.String?
+  public let textColor: UIKit.UIColor?
+  public let backgroundColor: UIKit.UIColor?
+  public init(title: Swift.String, action: PushwooshInboxKit.PushwooshInboxButtonAction, id: Swift.String? = nil, textColor: UIKit.UIColor? = nil, backgroundColor: UIKit.UIColor? = nil)
   public init(title: Swift.String, url: Swift.String? = nil, payload: [Swift.String : Any] = [:])
   public var url: Swift.String? {
     get

@@ -6,7 +6,7 @@
 	<dict>
 		<key>Headers/PushwooshInboxKit-Swift.h</key>
 		<data>
-		HvoBoqN/b+IUPBibd6JLFteUCaw=
+		nWIB3TLWhFB2DzH7A6p1dVzXs8g=
 		</data>
 		<key>Headers/PushwooshInboxKit.h</key>
 		<data>
@@ -14,47 +14,47 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		9wUW4icAT8M2bSo1LZofPonOLOU=
+		SIWHzpQxOTwsRHHX2ZAnMvCmqfw=
 		</data>
 		<key>Modules/PushwooshInboxKit.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<data>
-		6cHEu8llMhnYgBfQtDxt7+RzKPY=
+		yhAYCDUo/7YUxMGt9uXCtEIvgHQ=
 		</data>
 		<key>Modules/PushwooshInboxKit.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		9weJlF6BTxBdCx5UTRs38Vk7gjc=
+		D7Zr7QwL52CVh8s8iTpo5G0k5I0=
 		</data>
 		<key>Modules/PushwooshInboxKit.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		HKbiLQ6XKq1FAYZyKT/nPmZo3ng=
+		Uo7SJemWAl+RAXWIOrEjGjQAJck=
 		</data>
 		<key>Modules/PushwooshInboxKit.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		9weJlF6BTxBdCx5UTRs38Vk7gjc=
+		D7Zr7QwL52CVh8s8iTpo5G0k5I0=
 		</data>
 		<key>Modules/PushwooshInboxKit.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		KSCU5mYvYmRFVpaLfCBH+sckYBY=
+		AAQKyhGkqig/aUh5fQIwWkqIW4E=
 		</data>
 		<key>Modules/PushwooshInboxKit.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<data>
-		6cHEu8llMhnYgBfQtDxt7+RzKPY=
+		yhAYCDUo/7YUxMGt9uXCtEIvgHQ=
 		</data>
 		<key>Modules/PushwooshInboxKit.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		rw5nG5AJRCLjcu8R8VMngr3REBM=
+		QRbi+/is0fSEWNH/yHbttDrsMZg=
 		</data>
 		<key>Modules/PushwooshInboxKit.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		ZJbVh6EsOUxI2cW8a6PagqHqy0k=
+		z4vuKLn3fkRbgwOAajfCUG2Wg8k=
 		</data>
 		<key>Modules/PushwooshInboxKit.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		rw5nG5AJRCLjcu8R8VMngr3REBM=
+		QRbi+/is0fSEWNH/yHbttDrsMZg=
 		</data>
 		<key>Modules/PushwooshInboxKit.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		QI6coQuMFFgE5bAZEV8RpFbQe2A=
+		JfGej4+tEaP3qYSOvemGUhdozaA=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -71,7 +71,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			S43lAuKtRV0JxSrQsWdmLi5FC5FUPht6UvhB5m21Ysk=
+			+OkleGoaUzDtiIDFkrGJWT04qyBmyqUdpnoBM4HqOeY=
 			</data>
 		</dict>
 		<key>Headers/PushwooshInboxKit.h</key>
@@ -85,70 +85,70 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			QB5+EfRcIVGczur5SSYk9S98piWkxXWHDWuHqt4ti9U=
+			TesogUySppASNbhk27ZidE1yW+2ICelmqxbya7QL780=
 			</data>
 		</dict>
 		<key>Modules/PushwooshInboxKit.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			ZR0WRpgsQfF1lcWQIJ3mak63xnjUNz3+TxatmsfNvGU=
+			PhMTO0/7jE9wHfZko7oq8JQcXfLe0I7Sng2nQrKTINs=
 			</data>
 		</dict>
 		<key>Modules/PushwooshInboxKit.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			o2ZTPHMPb5I22/6ypybMsMjlrkIU+cQ6SEMfTrHz+/E=
+			yjpAdcLcQuaqKXwJ4CKH5oagIh5xU/zCrCWUknjsyGk=
 			</data>
 		</dict>
 		<key>Modules/PushwooshInboxKit.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			ZR0WRpgsQfF1lcWQIJ3mak63xnjUNz3+TxatmsfNvGU=
+			PhMTO0/7jE9wHfZko7oq8JQcXfLe0I7Sng2nQrKTINs=
 			</data>
 		</dict>
 		<key>Modules/PushwooshInboxKit.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			wt3wIy9Lse9bKEiJK+1YrG+qXvZ8hbKCQt2qGadwH0Q=
+			LiUcF9miqaJLPzdU2YTOIbO3RRlWxE9Fx2D1ZnJEkeU=
 			</data>
 		</dict>
 		<key>Modules/PushwooshInboxKit.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			QB5+EfRcIVGczur5SSYk9S98piWkxXWHDWuHqt4ti9U=
+			TesogUySppASNbhk27ZidE1yW+2ICelmqxbya7QL780=
 			</data>
 		</dict>
 		<key>Modules/PushwooshInboxKit.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			+QYy4JEml91Hz+Rdz4/96Xbj9UbIv4RZaWnRy/qPjVU=
+			i/hdQFx6CLbfbgU/f414ueVcbai2lBinDRIS49qJIag=
 			</data>
 		</dict>
 		<key>Modules/PushwooshInboxKit.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			CZ7aQVK4cb61WbhHUj5pRvyZ+0RAuzdGp8ES3P62Hsk=
+			m9fQmT1o9SKewW1JU1CSdqu9dLOn28N0sAX5EUWTvtE=
 			</data>
 		</dict>
 		<key>Modules/PushwooshInboxKit.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			+QYy4JEml91Hz+Rdz4/96Xbj9UbIv4RZaWnRy/qPjVU=
+			i/hdQFx6CLbfbgU/f414ueVcbai2lBinDRIS49qJIag=
 			</data>
 		</dict>
 		<key>Modules/PushwooshInboxKit.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			L8L2nLLKhse9m/5pBk+lE+mWVM4WKCZkhysacdkOow4=
+			pnFk1l0aLroiS2j1M60nqisAJFFVzXn1P/TJe+h42RE=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>

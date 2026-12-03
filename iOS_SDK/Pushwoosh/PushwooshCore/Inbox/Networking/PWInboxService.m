@@ -208,6 +208,12 @@ static NSInteger minimalTimeinterval = 10;
     [self removeMessagesFromNotificationCenter:messages];
 }
 
+- (void)sendButtonClickForMessage:(PWInboxMessageInternal *)message buttonId:(NSString *)buttonId {
+    if (message.canUpdateStatus) {
+        [_requestManager sendRequest:[PWInboxUpdateStatusRequest buttonClickInboxMessage:message.sortOrder inboxHash:message.inboxHash buttonId:buttonId] completion:nil];
+    }
+}
+
 - (void)removeMessagesFromNotificationCenter:(NSArray<PWInboxMessageInternal *> *)messages {
     [[UNUserNotificationCenter currentNotificationCenter] getDeliveredNotificationsWithCompletionHandler:^(NSArray<UNNotification *> * _Nonnull notifications) {
         NSMutableArray *identifiersToDelete = [NSMutableArray new];

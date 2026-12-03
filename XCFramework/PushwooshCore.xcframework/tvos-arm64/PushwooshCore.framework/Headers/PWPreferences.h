@@ -29,6 +29,7 @@ FOUNDATION_EXPORT NSString * const kPWActiveApplicationBaseUrlKey;
 
 @property (copy) NSString *appName;
 
+/// This device's push token; a token stored under another HWID (restored from another device's backup) reads as nil.
 @property (copy, nullable) NSString *pushToken;
 
 @property (copy, nullable) NSString *voipPushToken;

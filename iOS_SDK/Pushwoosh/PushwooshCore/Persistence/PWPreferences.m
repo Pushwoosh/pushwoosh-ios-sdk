@@ -25,6 +25,8 @@ static NSString *const KeyAppId = @"Pushwoosh_APPID";
 static NSString *const KeyInfoPlistAppId = @"Pushwoosh_INFO_PLIST_APPID";
 static NSString *const KeyAppName = @"Pushwoosh_APPNAME";
 static NSString *const KeyPushToken = @"PWPushUserId";
+static NSString *const KeyPushTokenHwid = @"PWPushTokenHwid";
+static NSString *const KeyPushUnregisteredByApp = @"PWPushUnregisteredByApp";
 static NSString *const KeyVoipPushToken = @"PWVoipPushUserId";
 static NSString *const KeyPushTvToken = @"PWPushTvUserId";
 static NSString *const KeyApiToken = @"PWApiToken";
@@ -70,6 +72,10 @@ static BOOL _isInitializing = NO;
 
 /// Valid HWID saved by this installation before the current launch; the Keychain reconciliation keeps it.
 @property (nonatomic, copy) NSString *installationHWIDAtLaunch;
+/// HWID the stored push token was received under; access under `lock`.
+@property (nonatomic, copy) NSString *pushTokenHwid;
+/// YES after the app called `unregisterForPushNotifications` and until it registers again or iOS delivers a push token.
+@property (nonatomic) BOOL pushUnregisteredByApp;
 @property (nonatomic, assign) BOOL awaitsKeychainProvider;
 @property (nonatomic, assign) BOOL usesDefaultUserId;
 @property (nonatomic) NSUserDefaults *defaults;
@@ -135,6 +141,11 @@ static BOOL _isInitializing = NO;
 
         _appName = [PWPreferences readAppName];
         _pushToken = [[NSUserDefaults standardUserDefaults] objectForKey:KeyPushToken];
+        _pushTokenHwid = [[NSUserDefaults standardUserDefaults] stringForKey:KeyPushTokenHwid];
+        if (_pushToken && !_pushTokenHwid && [PWUtils isValidHwid:previosHWID]) {
+            _pushTokenHwid = [previosHWID copy];
+            [[NSUserDefaults standardUserDefaults] setObject:_pushTokenHwid forKey:KeyPushTokenHwid];
+        }
         _voipPushToken = [[NSUserDefaults standardUserDefaults] objectForKey:KeyVoipPushToken];
         _pushTvToken = [[NSUserDefaults standardUserDefaults] objectForKey:KeyPushTvToken];
 
@@ -177,6 +188,14 @@ static BOOL _isInitializing = NO;
 
         if (registrationOccured) {
             _registrationEverOccured = registrationOccured.boolValue;
+        }
+
+        NSNumber *pushUnregisteredByApp = [[NSUserDefaults standardUserDefaults] objectForKey:KeyPushUnregisteredByApp];
+        if (pushUnregisteredByApp) {
+            _pushUnregisteredByApp = pushUnregisteredByApp.boolValue;
+        } else {
+            // SDKs without this key leave only this trace of a successful unregisterForPushNotifications.
+            self.pushUnregisteredByApp = _registrationEverOccured && _pushToken.length == 0;
         }
 
         _language = [[NSUserDefaults standardUserDefaults] objectForKey:KeyLanguage];
@@ -354,17 +373,28 @@ static BOOL _isInitializing = NO;
 }
 
 - (void)setPushToken:(NSString *)pushToken {
+    NSString *pushTokenHwid;
     @synchronized(_lock) {
         _pushToken = [pushToken copy];
+        _pushTokenHwid = pushToken ? [_hwid copy] : nil;
+        pushTokenHwid = _pushTokenHwid;
     }
 
     [[NSUserDefaults standardUserDefaults] setObject:pushToken forKey:KeyPushToken];
+    [[NSUserDefaults standardUserDefaults] setObject:pushTokenHwid forKey:KeyPushTokenHwid];
     [[NSUserDefaults standardUserDefaults] synchronize];
 }
 
 - (NSString *)pushToken {
     @synchronized(_lock) {
-        return [_pushToken copy];
+        return [_pushTokenHwid isEqualToString:_hwid] ? [_pushToken copy] : nil;
+    }
+}
+
+/// YES while a push token is stored, including one received under another HWID; unregistering clears it.
+- (BOOL)hasStoredPushToken {
+    @synchronized(_lock) {
+        return _pushToken.length > 0;
     }
 }
 
@@ -799,6 +829,11 @@ static BOOL _isInitializing = NO;
 - (void)setRegistrationEverOccured:(BOOL)registrationEverOccured {
     _registrationEverOccured = registrationEverOccured;
     [[NSUserDefaults standardUserDefaults] setBool:YES forKey:KeyRegistrationEverOccured];
+}
+
+- (void)setPushUnregisteredByApp:(BOOL)pushUnregisteredByApp {
+    _pushUnregisteredByApp = pushUnregisteredByApp;
+    [[NSUserDefaults standardUserDefaults] setBool:pushUnregisteredByApp forKey:KeyPushUnregisteredByApp];
 }
 
 #pragma mark - AppCode

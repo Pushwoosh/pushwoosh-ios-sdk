@@ -84,6 +84,13 @@ class PWInboxFacade {
         bridge.reportActionForMessage(withCode: code)
     }
 
+    /// Reports a tap on a server button: the bridge sends the open (status 3) and the click (status 6).
+    func reportButtonClick(message: PWInboxMessageProtocol, buttonId: String) {
+        guard let code = message.code,
+              let bridge = PWManagerBridge.shared().inboxBridge as? PWInboxButtonsBridge.Type else { return }
+        bridge.reportButtonClickForMessage(withCode: code, buttonId: buttonId)
+    }
+
     /// Deletes the supplied messages. The bridge persists the deleted flag
     /// to `PWInboxStorage` before sending the network request, so a
     /// process restart before the backend acknowledges the delete will not

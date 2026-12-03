@@ -9,6 +9,7 @@
 #import "PWInboxMessageInternal.h"
 #import "PWInboxMessageInternal+Status.h"
 #import "NSDictionary+PWDictUtils.h"
+#import "PWInboxMessageButton.h"
 
 typedef NS_ENUM(NSInteger, PWInboxMessageSourceType) {
     PWInboxMessageSourceTypeNotification = 0,
@@ -254,6 +255,10 @@ typedef NS_ENUM(NSInteger, PWInboxMessageSourceType) {
 - (NSString *)tabId {
     NSString *tabId = [_actionParams pw_stringForKey:@"pw_inbox_tab"];
     return tabId.length > 0 ? tabId : nil;
+}
+
+- (NSArray<PWInboxMessageButton *> *)buttons {
+    return [PWInboxMessageButton buttonsFromActionParams:_actionParams];
 }
 
 @end

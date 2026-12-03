@@ -387,6 +387,8 @@
 		7C7B0C6F88EA86E8499276C5 /* PWInlineHTMLView.h in Headers */ = {isa = PBXBuildFile; fileRef = 78AF302E414E48DEA8BC37BA /* PWInlineHTMLView.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		6D1A2D552A771E018C8BCBAB /* PushwooshInAppRegistrar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A85C26EFF8FDD12005ABAA00 /* PushwooshInAppRegistrar.swift */; };
 		6D4EBF685A1F7CB9656A1AEE /* PWResource.m in Sources */ = {isa = PBXBuildFile; fileRef = 99D7CDD86CAC3D6814BF6CB1 /* PWResource.m */; };
+		C736924252B4951B967E8FDB /* PWResourceDeployer.m in Sources */ = {isa = PBXBuildFile; fileRef = B7882DA96C24F48CA189B301 /* PWResourceDeployer.m */; };
+		184E217CF8BE9CBC4F75B58E /* PWResourceDeployer.h in Headers */ = {isa = PBXBuildFile; fileRef = 6256F65D331480A8922CC66D /* PWResourceDeployer.h */; };
 		6DAACAF1B341879EFF0D4A90 /* PWRetryQueueIntegrationTest.m in Sources */ = {isa = PBXBuildFile; fileRef = 52573C72FAEF18435DB20DFA /* PWRetryQueueIntegrationTest.m */; };
 		6DFFF0727F93600F5DD6D481 /* PWInAppViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DA33ADE0015A70D68E397AF /* PWInAppViewController.swift */; };
 		6E2DF9EA905D44058CDE7BA9 /* PWUtilsMobileMergeTest.m in Sources */ = {isa = PBXBuildFile; fileRef = 177205DEC0694B509AFB4DF8 /* PWUtilsMobileMergeTest.m */; };
@@ -566,6 +568,7 @@
 		B777CV2000000000000003A0 /* PWMissingModuleProtocolCoverageTest.m in Sources */ = {isa = PBXBuildFile; fileRef = B777CV1000000000000003A0 /* PWMissingModuleProtocolCoverageTest.m */; };
 		B777EI2000000000000003A0 /* PushwooshAccessorEnsureInitializedTest.m in Sources */ = {isa = PBXBuildFile; fileRef = B777EI1000000000000003A0 /* PushwooshAccessorEnsureInitializedTest.m */; };
 		B777IA2000000000000003B0 /* PWInAppStorageTest.m in Sources */ = {isa = PBXBuildFile; fileRef = B777IA1000000000000003B0 /* PWInAppStorageTest.m */; };
+		22C4A948AF53996080698846 /* PWInAppSharedArchiveTest.m in Sources */ = {isa = PBXBuildFile; fileRef = 05B914B1D6F3D064AE40D217 /* PWInAppSharedArchiveTest.m */; };
 		B777IM2000000000000003AD /* PWInboxMergeTest.m in Sources */ = {isa = PBXBuildFile; fileRef = B777IM1000000000000003AD /* PWInboxMergeTest.m */; };
 		B777IS2000000000000003AE /* PWInboxStorageTest.m in Sources */ = {isa = PBXBuildFile; fileRef = B777IS1000000000000003AE /* PWInboxStorageTest.m */; };
 		B777MB2000000000000003A5 /* PWManagerBridgeTest.m in Sources */ = {isa = PBXBuildFile; fileRef = B777MB1000000000000003A5 /* PWManagerBridgeTest.m */; };
@@ -608,14 +611,17 @@
 		C02C8DD32B6CDE1FA7947C32 /* WKUserScript+PWInterfacesScriptGenerator.h in Headers */ = {isa = PBXBuildFile; fileRef = 35B1A0500E71C8117D2D7A25 /* WKUserScript+PWInterfacesScriptGenerator.h */; };
 		C0E12DAB5AE177161329C74C /* PWIdleDetectorTest.m in Sources */ = {isa = PBXBuildFile; fileRef = EB6F77136079F1C6310A0188 /* PWIdleDetectorTest.m */; };
 		FB2B3593D9BF21FEA2460434 /* PWInboxTabsTest.m in Sources */ = {isa = PBXBuildFile; fileRef = 6D091068C14CAC7053E09279 /* PWInboxTabsTest.m */; };
+		C8D3E5F7A9B2C4D6E8F0A123 /* PWInboxButtonsSwiftApiTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C2D4E6F8A1B3C5D7E9F012 /* PWInboxButtonsSwiftApiTest.swift */; };
 		FB2B3594D9BF21FEA2460435 /* PWInboxTabsSwiftApiTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D091069C14CAC7053E09280 /* PWInboxTabsSwiftApiTest.swift */; };
 		A1F97E5B78E1A2F081093AEF /* PWModulesSwiftApiTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22064D32B2F5BAB5E2B2E7F /* PWModulesSwiftApiTest.swift */; };
 		B59EC32A223D7486E86923BD /* PWInboxTabsStorageTest.m in Sources */ = {isa = PBXBuildFile; fileRef = 29051BF7D29AB97260774566 /* PWInboxTabsStorageTest.m */; };
 		0B3FC4656B275313D2A5CF64 /* PWInboxTabsIntegrationTest.m in Sources */ = {isa = PBXBuildFile; fileRef = 1E7C3D4C3924789A99DA2745 /* PWInboxTabsIntegrationTest.m */; };
+		F7DAD04190B55B2E81CC4913 /* PWInboxMessageButtonsTest.m in Sources */ = {isa = PBXBuildFile; fileRef = A31E940D0D11B25BB642559F /* PWInboxMessageButtonsTest.m */; };
 		B87548EEF7FA0D01A5738882 /* PWInboxCenterTest.m in Sources */ = {isa = PBXBuildFile; fileRef = C4C1BE69E2AAB01E57867B21 /* PWInboxCenterTest.m */; };
 		C286E11210FE01134ADE5340 /* PWInboxTypes.h in Sources */ = {isa = PBXBuildFile; fileRef = E75A70EA5C56A834D4BD74F7 /* PWInboxTypes.h */; };
 		50CAD0FFAD2F83F7A3980DCC /* PWInboxTabs.h in Sources */ = {isa = PBXBuildFile; fileRef = 9204E49360F667BB821A7436 /* PWInboxTabs.h */; };
 		D10C1886BD7F3AD2C9A1BE1A /* PWInboxTabs.m in Sources */ = {isa = PBXBuildFile; fileRef = AF2D7934C12F516691F910C8 /* PWInboxTabs.m */; };
+		2A0335D226DD8CD965B6F156 /* PWInboxMessageButton.m in Sources */ = {isa = PBXBuildFile; fileRef = 727B4FB8DF1E8D4697BEED25 /* PWInboxMessageButton.m */; };
 		63B1BCE39E225E8508E56E30 /* PWInboxTabsFactory.m in Sources */ = {isa = PBXBuildFile; fileRef = 0127AF19EB8AE8E788DC5419 /* PWInboxTabsFactory.m */; };
 		C28735449B3BD1C80842A4A8 /* PushwooshCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 441806DF2D7B285900DE71A7 /* PushwooshCore.framework */; };
 		C37FD536AD4FD5302DB25F2F /* PushwooshGRPC.h in Headers */ = {isa = PBXBuildFile; fileRef = 41708EC77044105C99EB8CDF /* PushwooshGRPC.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -730,6 +736,7 @@
 		F2F47FD7A3A840B402DFAAD8 /* PWInboxUpdateStatusRequest.h in Headers */ = {isa = PBXBuildFile; fileRef = D159048D6063EE3877B96BA7 /* PWInboxUpdateStatusRequest.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		F36431E37990AECCF273D269 /* PWInboxTypes.h in Headers */ = {isa = PBXBuildFile; fileRef = E75A70EA5C56A834D4BD74F7 /* PWInboxTypes.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		858D9AD81157A7744684B606 /* PWInboxTabs.h in Headers */ = {isa = PBXBuildFile; fileRef = 9204E49360F667BB821A7436 /* PWInboxTabs.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		64CAD306485D460893B9C793 /* PWInboxMessageButton.h in Headers */ = {isa = PBXBuildFile; fileRef = F5F7EEFE5C2156680E9E4E9B /* PWInboxMessageButton.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		423A6B551DFD1ED1A5B34D2B /* PWInboxTabsFactory.h in Headers */ = {isa = PBXBuildFile; fileRef = 7A65915B17429A94F98FA981 /* PWInboxTabsFactory.h */; };
 		F49D19D107BC53D72703398E /* PWPurchaseRuntime.m in Sources */ = {isa = PBXBuildFile; fileRef = EED9413E71126F748F0DC476 /* PWPurchaseRuntime.m */; };
 		F50D8FC45DD057BDAA6BA932 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7950D5B5AC34D7DE1BB35D1D /* PrivacyInfo.xcprivacy */; };
@@ -750,6 +757,7 @@
 		GRPC0015A1B2C3D4E5F67890 /* GRPCLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = GRPC0005A1B2C3D4E5F67890 /* GRPCLogger.swift */; };
 		486685192E741C6F214907EB /* PushwooshInboxKitAttributesTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B542B04254DF6D219078B1F /* PushwooshInboxKitAttributesTest.swift */; };
 		144AB4F63A424995D7577A59 /* PushwooshInboxRichCardsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2AB2AB2AB2AB2AB2AB2AB2 /* PushwooshInboxRichCardsTest.swift */; };
+		5B1199C3A1D4E2F300000002 /* PushwooshInboxServerButtonsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B1199C3A1D4E2F300000001 /* PushwooshInboxServerButtonsTest.swift */; };
 		3F78C25E2A0570915934B83E /* PushwooshInboxKitViewControllerTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4896244362D9B18D2048BAF1 /* PushwooshInboxKitViewControllerTest.swift */; };
 		C5BF910972334002AC0DFD66 /* PushwooshInboxKitTabsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6F908D96E734C569A5A6E43 /* PushwooshInboxKitTabsTest.swift */; };
 		28F3E4B67AD02EB23A7E0FB5 /* PushwooshInboxKitImplementationTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33DA0642C03E0AC5F985699D /* PushwooshInboxKitImplementationTest.swift */; };
@@ -1568,6 +1576,8 @@
 		98CF40956BFF192025F8E723 /* PWInAppStyle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PWInAppStyle.swift; path = Views/PWInAppStyle.swift; sourceTree = "<group>"; };
 		99208F3609C0330D163C7CFC /* PushwooshNotificationUI.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = PushwooshNotificationUI.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		99D7CDD86CAC3D6814BF6CB1 /* PWResource.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = PWResource.m; sourceTree = "<group>"; };
+		B7882DA96C24F48CA189B301 /* PWResourceDeployer.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = PWResourceDeployer.m; sourceTree = "<group>"; };
+		6256F65D331480A8922CC66D /* PWResourceDeployer.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = PWResourceDeployer.h; sourceTree = "<group>"; };
 		9B4CC80B0A467FFC7362E279 /* PWInteractionDisabledWindow.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = PWInteractionDisabledWindow.h; sourceTree = "<group>"; };
 		9B542B04254DF6D219078B1F /* PushwooshInboxKitAttributesTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PushwooshInboxKitAttributesTest.swift; sourceTree = "<group>"; };
 		9C4EB122D46B12151518293B /* PWPushRuntime.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = PWPushRuntime.h; sourceTree = "<group>"; };
@@ -1627,6 +1637,7 @@
 		AA8400000000000000000030 /* PWNotificationServiceProcessorTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PWNotificationServiceProcessorTest.m; sourceTree = "<group>"; };
 		AAB061A7144DE9E9983015E3 /* PWModalWindow.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = PWModalWindow.m; sourceTree = "<group>"; };
 		AB2AB2AB2AB2AB2AB2AB2AB2 /* PushwooshInboxRichCardsTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PushwooshInboxRichCardsTest.swift; sourceTree = "<group>"; };
+		5B1199C3A1D4E2F300000001 /* PushwooshInboxServerButtonsTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PushwooshInboxServerButtonsTest.swift; sourceTree = "<group>"; };
 		ABAECEF2E775BB0C53F0F9B7 /* PWRetryQueueStorageTest.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = PWRetryQueueStorageTest.m; path = ../Networking/RetryQueue/PWRetryQueueStorageTest.m; sourceTree = "<group>"; };
 		ADD715738D80586C9699FE7C /* GRPCResponseConvertersTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GRPCResponseConvertersTests.swift; sourceTree = "<group>"; };
 		AFB0024A29F7EA440083A3E6 /* OCHamcrest.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = OCHamcrest.xcframework; path = PushwooshTests/OCMockito/OCHamcrest.xcframework; sourceTree = "<group>"; };
@@ -1646,6 +1657,7 @@
 		B777CV1000000000000003A0 /* PWMissingModuleProtocolCoverageTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = PWMissingModuleProtocolCoverageTest.m; path = PushwooshTests/PWMissingModuleProtocolCoverageTest.m; sourceTree = SOURCE_ROOT; };
 		B777EI1000000000000003A0 /* PushwooshAccessorEnsureInitializedTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = PushwooshAccessorEnsureInitializedTest.m; path = PushwooshTests/PushwooshAccessorEnsureInitializedTest.m; sourceTree = SOURCE_ROOT; };
 		B777IA1000000000000003B0 /* PWInAppStorageTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = PWInAppStorageTest.m; path = PushwooshTests/PWInAppStorageTest.m; sourceTree = SOURCE_ROOT; };
+		05B914B1D6F3D064AE40D217 /* PWInAppSharedArchiveTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = PWInAppSharedArchiveTest.m; path = PushwooshTests/PWInAppSharedArchiveTest.m; sourceTree = SOURCE_ROOT; };
 		B777IM1000000000000003AD /* PWInboxMergeTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = PWInboxMergeTest.m; path = PushwooshTests/PWInboxMergeTest.m; sourceTree = SOURCE_ROOT; };
 		B777IS1000000000000003AE /* PWInboxStorageTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = PWInboxStorageTest.m; path = PushwooshTests/PWInboxStorageTest.m; sourceTree = SOURCE_ROOT; };
 		B777MB1000000000000003A5 /* PWManagerBridgeTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = PWManagerBridgeTest.m; path = PushwooshTests/PWManagerBridgeTest.m; sourceTree = SOURCE_ROOT; };
@@ -1767,7 +1779,9 @@
 		E71BEE0F83AFA83D08311BFA /* PWRichMediaTest.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = PWRichMediaTest.m; path = RichMedia/PWRichMediaTest.m; sourceTree = "<group>"; };
 		E75A70EA5C56A834D4BD74F7 /* PWInboxTypes.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = PWInboxTypes.h; sourceTree = "<group>"; };
 		9204E49360F667BB821A7436 /* PWInboxTabs.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = PWInboxTabs.h; sourceTree = "<group>"; };
+		F5F7EEFE5C2156680E9E4E9B /* PWInboxMessageButton.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PWInboxMessageButton.h; sourceTree = "<group>"; };
 		AF2D7934C12F516691F910C8 /* PWInboxTabs.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = PWInboxTabs.m; sourceTree = "<group>"; };
+		727B4FB8DF1E8D4697BEED25 /* PWInboxMessageButton.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PWInboxMessageButton.m; sourceTree = "<group>"; };
 		7A65915B17429A94F98FA981 /* PWInboxTabsFactory.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = PWInboxTabsFactory.h; sourceTree = "<group>"; };
 		0127AF19EB8AE8E788DC5419 /* PWInboxTabsFactory.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = PWInboxTabsFactory.m; sourceTree = "<group>"; };
 		E7A060DD8043A3DE5819D8BA /* StoryPayloadParserTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StoryPayloadParserTests.swift; sourceTree = "<group>"; };
@@ -1776,10 +1790,12 @@
 		EA1380F43DE98E946035F35C /* PWUserNotificationCenterDelegate.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = PWUserNotificationCenterDelegate.h; sourceTree = "<group>"; };
 		EB6F77136079F1C6310A0188 /* PWIdleDetectorTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PWIdleDetectorTest.m; sourceTree = "<group>"; };
 		6D091068C14CAC7053E09279 /* PWInboxTabsTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PWInboxTabsTest.m; sourceTree = "<group>"; };
+		B7C2D4E6F8A1B3C5D7E9F012 /* PWInboxButtonsSwiftApiTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PWInboxButtonsSwiftApiTest.swift; sourceTree = "<group>"; };
 		6D091069C14CAC7053E09280 /* PWInboxTabsSwiftApiTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PWInboxTabsSwiftApiTest.swift; sourceTree = "<group>"; };
 		A22064D32B2F5BAB5E2B2E7F /* PWModulesSwiftApiTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PWModulesSwiftApiTest.swift; sourceTree = "<group>"; };
 		29051BF7D29AB97260774566 /* PWInboxTabsStorageTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PWInboxTabsStorageTest.m; sourceTree = "<group>"; };
 		1E7C3D4C3924789A99DA2745 /* PWInboxTabsIntegrationTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PWInboxTabsIntegrationTest.m; sourceTree = "<group>"; };
+		A31E940D0D11B25BB642559F /* PWInboxMessageButtonsTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PWInboxMessageButtonsTest.m; sourceTree = "<group>"; };
 		C4C1BE69E2AAB01E57867B21 /* PWInboxCenterTest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PWInboxCenterTest.m; sourceTree = "<group>"; };
 		EBA9ABC38F296AC61B361D15 /* PWRequestManager.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = PWRequestManager.m; sourceTree = "<group>"; };
 		EBF4E8D01136CF1D9D6FAD58 /* PWRetryEntry.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = PWRetryEntry.m; sourceTree = "<group>"; };
@@ -3113,9 +3129,11 @@
 				EB6F77136079F1C6310A0188 /* PWIdleDetectorTest.m */,
 				6D091068C14CAC7053E09279 /* PWInboxTabsTest.m */,
 				6D091069C14CAC7053E09280 /* PWInboxTabsSwiftApiTest.swift */,
+				B7C2D4E6F8A1B3C5D7E9F012 /* PWInboxButtonsSwiftApiTest.swift */,
 				A22064D32B2F5BAB5E2B2E7F /* PWModulesSwiftApiTest.swift */,
 				29051BF7D29AB97260774566 /* PWInboxTabsStorageTest.m */,
 				1E7C3D4C3924789A99DA2745 /* PWInboxTabsIntegrationTest.m */,
+				A31E940D0D11B25BB642559F /* PWInboxMessageButtonsTest.m */,
 				C4C1BE69E2AAB01E57867B21 /* PWInboxCenterTest.m */,
 				A0E1B7C400000004A0E1B7C4 /* PWApplicationExitDetectorTest.m */,
 				882A09B7102AD82AE2BDFD2D /* PWAppLifecycleTrackingManagerTest.m */,
@@ -3140,6 +3158,7 @@
 				B777IM1000000000000003AD /* PWInboxMergeTest.m */,
 				B777IS1000000000000003AE /* PWInboxStorageTest.m */,
 				B777IA1000000000000003B0 /* PWInAppStorageTest.m */,
+				05B914B1D6F3D064AE40D217 /* PWInAppSharedArchiveTest.m */,
 				B777PH2000000000000003T1 /* RegistryTVoSHandlerLookupTest.m */,
 				B777PH2000000000000003V1 /* RegistryVoIPHandlerLookupTest.m */,
 				B5A0A122D016D51A018E3A47 /* PWPushPrimerTest.m */,
@@ -3307,7 +3326,9 @@
 				5D7F23685FD0A479160F6EDA /* Networking */,
 				E75A70EA5C56A834D4BD74F7 /* PWInboxTypes.h */,
 				9204E49360F667BB821A7436 /* PWInboxTabs.h */,
+				F5F7EEFE5C2156680E9E4E9B /* PWInboxMessageButton.h */,
 				AF2D7934C12F516691F910C8 /* PWInboxTabs.m */,
+				727B4FB8DF1E8D4697BEED25 /* PWInboxMessageButton.m */,
 				7A65915B17429A94F98FA981 /* PWInboxTabsFactory.h */,
 				0127AF19EB8AE8E788DC5419 /* PWInboxTabsFactory.m */,
 			);
@@ -3761,6 +3782,8 @@
 				86A2CD014E6319596B433044 /* PWInAppMessagesManager.h */,
 				5848AC06BD1779B33A2932DE /* PWInAppStorage.m */,
 				1FA286DDE439B807F02C4263 /* PWResource.h */,
+				6256F65D331480A8922CC66D /* PWResourceDeployer.h */,
+				B7882DA96C24F48CA189B301 /* PWResourceDeployer.m */,
 				F6EADA38461E3A127F720B61 /* PWInAppManager.h */,
 				D9ED321145B0940C98BA6C28 /* PWInAppManager.m */,
 			);
@@ -4065,6 +4088,7 @@
 			children = (
 				9B542B04254DF6D219078B1F /* PushwooshInboxKitAttributesTest.swift */,
 				AB2AB2AB2AB2AB2AB2AB2AB2 /* PushwooshInboxRichCardsTest.swift */,
+				5B1199C3A1D4E2F300000001 /* PushwooshInboxServerButtonsTest.swift */,
 				4896244362D9B18D2048BAF1 /* PushwooshInboxKitViewControllerTest.swift */,
 				33DA0642C03E0AC5F985699D /* PushwooshInboxKitImplementationTest.swift */,
 				FC938CAF7CD7A261A6C42809 /* InboxKitTestSupport.swift */,
@@ -4213,6 +4237,7 @@
 				B5DE7198C51A95F2C29D1F78 /* PWInAppStorage.h in Headers */,
 				9F11AFF2BAA9325B15AA9E8E /* PWInAppMessagesManager.h in Headers */,
 				022DDC3F74ACFA8B69B33C36 /* PWResource.h in Headers */,
+				184E217CF8BE9CBC4F75B58E /* PWResourceDeployer.h in Headers */,
 				188A6AF4CEF3AACCA21AD5B7 /* PWInboxStorage.h in Headers */,
 				8BBC9814E7B0F09C3C8C7B7D /* PWInboxMerge.h in Headers */,
 				2E8FABD29DBAF40C7E624154 /* PWInboxMessageInternal.h in Headers */,
@@ -4315,6 +4340,7 @@
 				AD47C2351F310064F1D14791 /* PWPushNotificationsManager.common.h in Headers */,
 				F36431E37990AECCF273D269 /* PWInboxTypes.h in Headers */,
 				858D9AD81157A7744684B606 /* PWInboxTabs.h in Headers */,
+				64CAD306485D460893B9C793 /* PWInboxMessageButton.h in Headers */,
 				423A6B551DFD1ED1A5B34D2B /* PWInboxTabsFactory.h in Headers */,
 				48E4A2EFF8720AD0F66DF965 /* PWInAppManager.h in Headers */,
 				500AEE921B038C19C8CD68F7 /* PWModalWindowConfiguration.h in Headers */,
@@ -5321,6 +5347,7 @@
 				4B190DBBB4690DDC4FFA63DE /* PWAppLifecycleTrackingManager.m in Sources */,
 				CE33FAFD84FBB7A814B532AE /* PWInAppMessagesManager.m in Sources */,
 				6D4EBF685A1F7CB9656A1AEE /* PWResource.m in Sources */,
+				C736924252B4951B967E8FDB /* PWResourceDeployer.m in Sources */,
 				2754BEA876FA0126E27DC48C /* PWInAppStorage.m in Sources */,
 				320FBF071E9C35A0D669D69F /* PWInboxStorage.m in Sources */,
 				A8A904105FBFAE6D466168B4 /* PWInboxMerge.m in Sources */,
@@ -5413,6 +5440,7 @@
 				C286E11210FE01134ADE5340 /* PWInboxTypes.h in Sources */,
 				50CAD0FFAD2F83F7A3980DCC /* PWInboxTabs.h in Sources */,
 				D10C1886BD7F3AD2C9A1BE1A /* PWInboxTabs.m in Sources */,
+				2A0335D226DD8CD965B6F156 /* PWInboxMessageButton.m in Sources */,
 				63B1BCE39E225E8508E56E30 /* PWInboxTabsFactory.m in Sources */,
 				681BA252B24F642E471410A3 /* PWInAppManager.m in Sources */,
 				176086182D00572BFA97CC48 /* PWModalWindowConfiguration.m in Sources */,
@@ -5623,9 +5651,11 @@
 				C0E12DAB5AE177161329C74C /* PWIdleDetectorTest.m in Sources */,
 				FB2B3593D9BF21FEA2460434 /* PWInboxTabsTest.m in Sources */,
 				FB2B3594D9BF21FEA2460435 /* PWInboxTabsSwiftApiTest.swift in Sources */,
+				C8D3E5F7A9B2C4D6E8F0A123 /* PWInboxButtonsSwiftApiTest.swift in Sources */,
 				A1F97E5B78E1A2F081093AEF /* PWModulesSwiftApiTest.swift in Sources */,
 				B59EC32A223D7486E86923BD /* PWInboxTabsStorageTest.m in Sources */,
 				0B3FC4656B275313D2A5CF64 /* PWInboxTabsIntegrationTest.m in Sources */,
+				F7DAD04190B55B2E81CC4913 /* PWInboxMessageButtonsTest.m in Sources */,
 				B87548EEF7FA0D01A5738882 /* PWInboxCenterTest.m in Sources */,
 				A0E1B7C400000007A0E1B7C4 /* PWApplicationExitDetectorTest.m in Sources */,
 				3B763094AFF90C4C4BDD1BEA /* PWAppLifecycleTrackingManagerTest.m in Sources */,
@@ -5668,6 +5698,7 @@
 				B777IM2000000000000003AD /* PWInboxMergeTest.m in Sources */,
 				B777IS2000000000000003AE /* PWInboxStorageTest.m in Sources */,
 				B777IA2000000000000003B0 /* PWInAppStorageTest.m in Sources */,
+				22C4A948AF53996080698846 /* PWInAppSharedArchiveTest.m in Sources */,
 				B777PH2000000000000003T2 /* RegistryTVoSHandlerLookupTest.m in Sources */,
 				B777PH2000000000000003V2 /* RegistryVoIPHandlerLookupTest.m in Sources */,
 				B8578A11F4C166505AC4186F /* PWRetryPolicyTest.m in Sources */,
@@ -5908,6 +5939,7 @@
 			files = (
 				486685192E741C6F214907EB /* PushwooshInboxKitAttributesTest.swift in Sources */,
 				144AB4F63A424995D7577A59 /* PushwooshInboxRichCardsTest.swift in Sources */,
+				5B1199C3A1D4E2F300000002 /* PushwooshInboxServerButtonsTest.swift in Sources */,
 				3F78C25E2A0570915934B83E /* PushwooshInboxKitViewControllerTest.swift in Sources */,
 				28F3E4B67AD02EB23A7E0FB5 /* PushwooshInboxKitImplementationTest.swift in Sources */,
 				FFB045EC96310232C9806628 /* InboxKitTestSupport.swift in Sources */,
@@ -6222,7 +6254,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -6339,7 +6371,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -6474,7 +6506,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -6558,7 +6590,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -6642,7 +6674,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -6726,7 +6758,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -6817,7 +6849,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -6905,7 +6937,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -6991,7 +7023,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULEMAP_FILE = "$(SRCROOT)/modulemap/module.modulemap";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
@@ -7077,7 +7109,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULEMAP_FILE = "$(SRCROOT)/modulemap/module.modulemap";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
@@ -7189,7 +7221,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -7272,7 +7304,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -7358,7 +7390,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULEMAP_FILE = "$(SRCROOT)/modulemap/module.modulemap";
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = NO;
@@ -7444,7 +7476,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULEMAP_FILE = "$(SRCROOT)/modulemap/module.modulemap";
 				MTL_ENABLE_DEBUG_INFO = NO;
 				OTHER_CFLAGS = (
@@ -7819,7 +7851,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -7969,7 +8001,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -8032,7 +8064,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -8086,7 +8118,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pushwoosh.PushwooshLiveActivitiesTests;
@@ -8124,7 +8156,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pushwoosh.PushwooshKeychain;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				SKIP_INSTALL = YES;
@@ -8197,7 +8229,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -8282,7 +8314,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pushwoosh.PushwooshNotificationUITests;
@@ -8362,7 +8394,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -8443,7 +8475,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -8533,7 +8565,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -8618,7 +8650,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -8701,7 +8733,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -8780,7 +8812,7 @@
 					"@loader_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -8843,7 +8875,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GENERATE_INFOPLIST_FILE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -8898,7 +8930,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GENERATE_INFOPLIST_FILE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pushwoosh.PushwooshTVOSTests;
@@ -8957,7 +8989,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -9011,7 +9043,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pushwoosh.PushwooshVoIPTests;
@@ -9049,7 +9081,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pushwoosh.PushwooshKeychain;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				SKIP_INSTALL = YES;
@@ -9104,7 +9136,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -9158,7 +9190,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pushwoosh.PushwooshInboxKitTests;
@@ -9215,7 +9247,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -9269,7 +9301,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 7.3.2;
+				MARKETING_VERSION = 7.3.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pushwoosh.PushwooshInAppTests;
